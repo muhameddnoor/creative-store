@@ -1,0 +1,38 @@
+{
+  "project": "creative-oms",
+  "version": "1.0.0",
+  "collections": {
+    "users": {
+      "description": "Pre-authorized staff accounts only (no public registration).",
+      "fields": ["uid", "email", "displayName", "role (OWNER|ADMIN|PRODUCTION|SHIPPING)", "active", "createdAt"]
+    },
+    "customers": {
+      "description": "CREATIVE® CRM customer profiles synchronized with orders.",
+      "fields": ["id", "name", "phone", "governorate", "totalOrders", "deliveredCount", "returnedCount", "totalSpent", "avgOrderValue", "tags", "isDemo", "createdAt"]
+    },
+    "orders": {
+      "description": "12-stage strict order pipeline with per-item production tracking.",
+      "fields": ["id", "orderNumber", "customerId", "customerName", "phone", "governorate", "shippingAddress", "addressVerified", "mapUrl", "fitProfile", "stage", "extraStatuses", "paymentMethod", "depositStatus", "depositAmount", "codAmount", "subtotal", "discount", "shippingFee", "total", "items", "batchId", "trackingCode", "timeline", "notes", "isDemo", "createdAt", "updatedAt"]
+    },
+    "production_batches": {
+      "description": "Grouped manufacturing batches with DONE / UNDO DONE item counts.",
+      "fields": ["id", "batchCode", "title", "status", "orderIds", "createdAt", "isDemo"]
+    },
+    "shipments": {
+      "description": "Enjad shipping preparation & dispatch records.",
+      "fields": ["id", "orderId", "orderNumber", "carrier", "trackingNumber", "codAmount", "status", "dispatchedAt", "isDemo"]
+    },
+    "delivery_recovery_tasks": {
+      "description": "Follow-up tasks for DELIVERY_NO_ANSWER and RESCHEDULE_REQUESTED orders.",
+      "fields": ["id", "orderId", "orderNumber", "customerName", "phone", "reason", "attempts", "status", "nextActionAt", "notes", "isDemo"]
+    },
+    "notifications": {
+      "description": "Internal operations alerts with read/unread state.",
+      "fields": ["id", "title", "titleAr", "body", "bodyAr", "severity", "read", "orderId", "createdAt", "isDemo"]
+    },
+    "audit_logs": {
+      "description": "Immutable append-only audit trail for every mutation.",
+      "fields": ["id", "actorId", "actorName", "actorRole", "action", "entityType", "entityId", "details", "createdAt", "isDemo"]
+    }
+  }
+}

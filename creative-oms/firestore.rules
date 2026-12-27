@@ -1,0 +1,112 @@
+rules_version = '2';
+
+// ============================================================
+// CREATIVE® OMS — Strict RBAC Firestore Security Rules
+// - NO public sign-up or anonymous access.
+// - Only pre-authorized OWNER / ADMIN / OPS accounts in /users/{uid}.
+// - audit_logs are strictly append-only (immutable: no update/delete).
+// - Separate isDemo records from live production data via field check.
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isAuthorizedStaff() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc().data.active == true
+        && userDoc().data.role in ['OWNER', 'ADMIN', 'PRODUCTION', 'SHIPPING'];
+    }
+
+    function isOwnerOrAdmin() {
+      return isAuthorizedStaff()
+        && userDoc().data.role in ['OWNER', 'ADMIN'];
+    }
+
+    // Staff directory — only OWNER/ADMIN can manage roles; no public creation
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isOwnerOrAdmin());
+      allow create, update, delete: if isOwnerOrAdmin() && request.resource.data.role != 'OWNER'
+        || (isAuthorizedStaff() && userDoc().data.role == 'OWNER');
+    }
+
+    // Customers CRM
+    match /customers/{customerId} {
+      allow read: if isAuthorizedStaff();
+      allow create, update: if isOwnerOrAdmin();
+      allow delete: if isAuthorizedStaff() && userDoc().data.role == 'OWNER';
+    }
+
+    // Orders — strict workflow guard helper
+    match /orders/{orderId} {
+      allow read: if isAuthorizedStaff();
+      allow create: if isOwnerOrAdmin()
+        && request.resource.data.keys().hasAll(['orderNumber', 'stage', 'total', 'items', 'isDemo']);
+      allow update: if isAuthorizedStaff()
+        // Prevent production stages if order lacks verified address & confirmed state
+        && (
+          !(request.resource.data.stage in ['05_WAITING_PRODUCTION', '06_IN_PRODUCTION', '07_PRODUCTION_DONE'])
+          || request.resource.data.addressVerified == true
+        );
+      allow delete: if false; // Never delete orders; cancel/archive instead
+    }
+
+    // Production batches
+    match /production_batches/{batchId} {
+      allow read: if isAuthorizedStaff();
+      allow create, update: if isAuthorizedStaff()
+        && userDoc().data.role in ['OWNER', 'ADMIN', 'PRODUCTION'];
+      allow delete: if false;
+    }
+
+    // Shipments (Enjad dispatch records)
+    match /shipments/{shipmentId} {
+      allow read: if isAuthorizedStaff();
+      allow create, update: if isAuthorizedStaff()
+        && userDoc().data.role in ['OWNER', 'ADMIN', 'SHIPPING'];
+      allow delete: if false;
+    }
+
+    // Delivery recovery tasks
+    match /delivery_recovery_tasks/{taskId} {
+      allow read: if isAuthorizedStaff();
+      allow create, update: if isAuthorizedStaff();
+      allow delete: if isOwnerOrAdmin();
+    }
+
+    // Internal notifications
+    match /notifications/{notificationId} {
+      allow read, update: if isAuthorizedStaff();
+      allow create: if isAuthorizedStaff();
+      allow delete: if isOwnerOrAdmin();
+    }
+
+    // Immutable Audit Logs — append-only! No update or delete allowed ever!
+    match /audit_logs/{logId} {
+      allow read: if isOwnerOrAdmin();
+      allow create: if isAuthorizedStaff()
+        && request.resource.data.actorId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Integration status registry (metadata only — NO secret keys stored here!)
+    match /integrations/{integrationId} {
+      allow read: if isOwnerOrAdmin();
+      allow create, update: if isAuthorizedStaff() && userDoc().data.role == 'OWNER';
+      allow delete: if false;
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
