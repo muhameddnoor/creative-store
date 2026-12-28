@@ -252,59 +252,68 @@
     slides.forEach((s, i) => s.classList.toggle('active', i === heroIdx));
     dots.forEach((d, i) => d.classList.toggle('active', i === heroIdx));
   }
-  function startHeroAuto() {
-    clearInterval(heroTimer);
-    heroTimer = setInterval(() => showHeroSlide(heroIdx + 1), 6500);
-  }
-  document.getElementById('heroPrev')?.addEventListener('click', () => { showHeroSlide(heroIdx - 1); startHeroAuto(); });
-  document.getElementById('heroNext')?.addEventListener('click', () => { showHeroSlide(heroIdx + 1); startHeroAuto(); });
-  document.querySelectorAll('.v-hdot').forEach((d) => {
-    d.addEventListener('click', () => { showHeroSlide(Number(d.dataset.hslide)); startHeroAuto(); });
-  });
-  document.getElementById('heroShopBtn')?.addEventListener('click', () => {
-    document.getElementById('collectionSection')?.scrollIntoView({ behavior: 'smooth' });
-  });
-  startHeroAuto();
+  // Filter drawer & grid density state
+  let gridCols = 3;
+  let filterInStock = false;
+  let filterOutStock = false;
+  let filterSizes = [];
+  let filterMinPrice = null;
+  let filterMaxPrice = null;
 
-  // ---------- VOID 2:3 Portrait Card Renderer ----------
+  const FILTER_TITLES = {
+    all: 'CREWNECKS',
+    new: 'NEW IN',
+    'front-back': 'FRONT & BACK',
+    graphic: 'GRAPHIC',
+    minimal: 'MINIMAL',
+    archive: 'ARCHIVE',
+  };
+
+  // ---------- Exact Statiq 4:5 Borderless Product Card ----------
   function productCardHTML(p) {
     const stockSum = totalStock(p);
     const isOut = stockSum <= 0;
     const isWished = wishlist.includes(p.id);
-    const badgeText = isOut ? 'SOLD OUT' : (p.badgeEn || (p.isNew ? 'NEW' : ''));
-    const badgeCls = isOut ? 'out' : (p.badgeType === 'warn' ? 'warn' : '');
     const hasBack = !!p.backImg;
-    const compare = p.compareAt && p.compareAt > p.price ? `<span class="v-price-was">${money(p.compareAt)}</span>` : '';
+    const hasDiscount = p.compareAt && Number(p.compareAt) > Number(p.price);
+    const pctOff = hasDiscount ? Math.round(((p.compareAt - p.price) / p.compareAt) * 100) : 0;
+
+    // Exact Statiq pill chips (top-left)
+    const chips = [];
+    if (isOut) {
+      chips.push(`<span class="sq-chip out">Sold out</span>`);
+    } else {
+      if (p.isNew) chips.push(`<span class="sq-chip">New</span>`);
+      if (stockSum <= 6) chips.push(`<span class="sq-chip low">Only ${stockSum} left</span>`);
+      else if (pctOff >= 10) chips.push(`<span class="sq-chip sale">-${pctOff}%</span>`);
+    }
+
+    const compare = hasDiscount ? `<span class="sq-price-was">${money(p.compareAt)}.00</span>` : '';
 
     return `
-      <article class="v-card" data-card-id="${esc(p.id)}">
-        <div class="v-card-media" data-open-pdp="${esc(p.id)}">
-          ${badgeText ? `<span class="v-card-badge ${badgeCls}">${esc(badgeText)}</span>` : ''}
-          <button type="button" class="v-card-wish ${isWished ? 'active' : ''}" data-wish="${esc(p.id)}" aria-label="Save item">
-            <svg viewBox="0 0 24 24"><path d="M12 20.4l-1.45-1.32C5.4 14.4 2 11.32 2 7.5 2 4.5 4.42 2.1 7.45 2.1c1.74 0 3.41.81 4.55 2.09A6.06 6.06 0 0116.55 2.1C19.58 2.1 22 4.5 22 7.5c0 3.82-3.4 6.9-8.55 11.58L12 20.4z"/></svg>
-          </button>
-          <img src="${esc(p.frontImg)}" alt="${esc(p.nameEn)}" class="v-card-img" loading="lazy" data-front="${esc(p.frontImg)}" data-back="${esc(p.backImg || '')}" />
-          ${hasBack ? `
-            <div class="v-card-dots">
-              <button type="button" class="v-cdot active" data-angle="front" aria-label="Front view"></button>
-              <button type="button" class="v-cdot" data-angle="back" aria-label="Back view"></button>
-            </div>` : ''}
+      <article class="sq-card" data-card-id="${esc(p.id)}">
+        <div class="sq-media ${hasBack ? 'has-back' : ''}" data-open-pdp="${esc(p.id)}">
+          ${chips.length ? `<div class="sq-chips">${chips.join('')}</div>` : ''}
+          <img src="${esc(p.frontImg)}" alt="${esc(p.nameEn)}" class="sq-img sq-img-front" loading="lazy" />
+          ${hasBack ? `<img src="${esc(p.backImg)}" alt="${esc(p.nameEn)} back" class="sq-img-back" loading="lazy" />` : ''}
           ${!isOut ? `
-            <button type="button" class="v-qa-toggle" data-qa-toggle aria-label="Quick add size">+</button>
+            <button type="button" class="sq-quick-btn" data-qa-toggle aria-label="Quick add size">+</button>
             <div class="v-qa-bar">
               ${SIZES.map((sz) => {
                 const qty = Number(p.stock?.[sz] ?? 0);
                 return `<button type="button" class="v-qa-sz" data-qa-add="${esc(p.id)}" data-sz="${sz}" ${qty <= 0 ? 'disabled' : ''}>${sz}</button>`;
               }).join('')}
             </div>` : ''}
+          <button type="button" class="sq-fav-btn ${isWished ? 'active' : ''}" data-wish="${esc(p.id)}" aria-label="Save item">
+            <svg viewBox="0 0 24 24"><path d="M12 20.2l-1.4-1.28C5.4 14.3 2 11.2 2 7.4 2 4.4 4.4 2 7.4 2c1.7 0 3.3.8 4.6 2.1A6 6 0 0116.6 2C19.6 2 22 4.4 22 7.4c0 3.8-3.4 6.9-8.6 11.52L12 20.2z"/></svg>
+          </button>
         </div>
-        <div class="v-card-info">
-          <div class="v-card-title" data-open-pdp="${esc(p.id)}">${esc(p.nameEn)}</div>
-          <div class="v-card-price-row">
-            <span class="v-price-now">${money(p.price)}</span>
+        <div class="sq-info">
+          <h3 class="sq-title" data-open-pdp="${esc(p.id)}">${esc(p.nameEn)}</h3>
+          <div class="sq-prices">
+            <span class="sq-price-now">${money(p.price)}.00</span>
             ${compare}
           </div>
-          <div class="v-card-meta">${esc(p.gsm || '420 GSM')} · ${isOut ? 'Restocking soon' : `${stockSum} pcs left`}</div>
         </div>
       </article>`;
   }
@@ -340,48 +349,84 @@
   }
 
   function renderHome() {
-    const list = getProducts();
-    const spot = document.getElementById('vSpotlightGrid');
-    if (spot) spot.innerHTML = list.slice(0, 3).map(productCardHTML).join('');
-
     renderBundleOffersStrip();
     renderCatalog();
-
-    const rev = document.getElementById('vHomeReviews');
-    if (rev) {
-      rev.innerHTML = getReviews().map((r) => `
-        <div class="v-rev-card">
-          <div class="v-rev-stars">${'★'.repeat(r.rating || 5)}</div>
-          <p class="v-rev-text">“${esc(r.text)}”</p>
-          <div class="v-rev-foot">
-            <strong>${esc(r.name)} · ${esc(r.city)}</strong>
-            <span>${esc(r.item)}</span>
-          </div>
-        </div>`).join('');
-    }
   }
 
   function renderCatalog() {
-    let list = getProducts();
+    const all = getProducts();
+    const inCnt = all.filter((p) => totalStock(p) > 0).length;
+    const outCnt = all.length - inCnt;
+    const fi = document.getElementById('fpInCount');
+    const fo = document.getElementById('fpOutCount');
+    if (fi) fi.textContent = String(inCnt);
+    if (fo) fo.textContent = String(outCnt);
+
+    let list = [...all];
     if (activeFilter === 'new') list = list.filter((p) => p.isNew);
     else if (activeFilter !== 'all') list = list.filter((p) => (p.category || []).includes(activeFilter));
 
-    if (activeSort === 'new') list = [...list].sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
-    else if (activeSort === 'low-stock') list = [...list].sort((a, b) => (totalStock(a) || 999) - (totalStock(b) || 999));
-    else list = [...list].sort((a, b) => (a.featured || 99) - (b.featured || 99));
+    if (filterInStock && !filterOutStock) list = list.filter((p) => totalStock(p) > 0);
+    else if (filterOutStock && !filterInStock) list = list.filter((p) => totalStock(p) <= 0);
+
+    if (filterSizes.length) {
+      list = list.filter((p) => filterSizes.some((sz) => Number(p.stock?.[sz] ?? 0) > 0));
+    }
+    if (filterMinPrice !== null && !Number.isNaN(filterMinPrice)) {
+      list = list.filter((p) => Number(p.price) >= filterMinPrice);
+    }
+    if (filterMaxPrice !== null && !Number.isNaN(filterMaxPrice)) {
+      list = list.filter((p) => Number(p.price) <= filterMaxPrice);
+    }
+
+    if (activeSort === 'new') list.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+    else if (activeSort === 'low-stock') list.sort((a, b) => (totalStock(a) || 999) - (totalStock(b) || 999));
+    else if (activeSort === 'az') list.sort((a, b) => String(a.nameEn).localeCompare(String(b.nameEn)));
+    else if (activeSort === 'za') list.sort((a, b) => String(b.nameEn).localeCompare(String(a.nameEn)));
+    else list.sort((a, b) => (a.featured || 99) - (b.featured || 99));
 
     const grid = document.getElementById('vCatalogGrid');
-    if (grid) grid.innerHTML = list.map(productCardHTML).join('');
+    if (grid) {
+      grid.className = `sq-grid cols-${gridCols}`;
+      grid.innerHTML = list.length
+        ? list.map(productCardHTML).join('')
+        : `<div style="grid-column:1/-1;text-align:center;padding:56px 16px;color:var(--text-muted);">No crewnecks match these filters. <button type="button" id="emptyClearFilterBtn" style="color:#000;text-decoration:underline;margin-left:6px;">Clear filters</button></div>`;
+      document.getElementById('emptyClearFilterBtn')?.addEventListener('click', clearAllFilters);
+    }
 
     const count = document.getElementById('vCountLbl');
-    if (count) count.textContent = `${list.length} PRODUCT${list.length === 1 ? '' : 'S'}`;
+    if (count) count.textContent = `${list.length} ${list.length === 1 ? 'item' : 'items'}`;
 
-    const allPill = document.querySelector('#vFilterPills [data-filter="all"]');
-    if (allPill) allPill.textContent = `All (${getProducts().length})`;
+    const h1 = document.getElementById('sqCollectionTitle');
+    if (h1) h1.innerHTML = `${esc(FILTER_TITLES[activeFilter] || 'CREWNECKS')}<sup id="sqSupCount">${list.length}</sup>`;
 
-    document.querySelectorAll('#vFilterPills .v-pill').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.filter === activeFilter);
+    document.querySelectorAll('.sq-nav-link[data-mega-filter]').forEach((btn) => {
+      btn.classList.toggle('active', currentView === 'overview' && btn.dataset.megaFilter === activeFilter);
     });
+    document.querySelectorAll('.sq-vbtn').forEach((btn) => {
+      btn.classList.toggle('active', Number(btn.dataset.cols) === gridCols);
+    });
+  }
+
+  function clearAllFilters() {
+    activeFilter = 'all';
+    filterInStock = false;
+    filterOutStock = false;
+    filterSizes = [];
+    filterMinPrice = null;
+    filterMaxPrice = null;
+    const allRadio = document.querySelector('input[name="fpCat"][value="all"]');
+    if (allRadio) allRadio.checked = true;
+    const fi = document.getElementById('fpInStock');
+    const fo = document.getElementById('fpOutStock');
+    const mn = document.getElementById('fpMinPrice');
+    const mx = document.getElementById('fpMaxPrice');
+    if (fi) fi.checked = false;
+    if (fo) fo.checked = false;
+    if (mn) mn.value = '';
+    if (mx) mx.value = '';
+    document.querySelectorAll('.sq-fpsz').forEach((b) => b.classList.remove('active'));
+    renderCatalog();
   }
 
   // ---------- Full-Page VOID Product Detail Page (PDP) ----------
@@ -601,8 +646,14 @@
     const { qty } = cartTotals();
     const bc = document.getElementById('topBagCount');
     const wc = document.getElementById('sideWishCount');
-    if (bc) bc.textContent = String(qty);
-    if (wc) wc.textContent = String(wishlist.length);
+    if (bc) {
+      bc.textContent = String(qty);
+      bc.dataset.zero = qty > 0 ? 'false' : 'true';
+    }
+    if (wc) {
+      wc.textContent = String(wishlist.length);
+      wc.dataset.zero = wishlist.length > 0 ? 'false' : 'true';
+    }
   }
 
   function addToCart(productId, size) {
@@ -1450,8 +1501,8 @@
     const qaToggle = e.target.closest('[data-qa-toggle]');
     if (qaToggle) {
       e.stopPropagation();
-      const media = qaToggle.closest('.v-card-media');
-      document.querySelectorAll('.v-card-media.qa-open').forEach((m) => { if (m !== media) m.classList.remove('qa-open'); });
+      const media = qaToggle.closest('.sq-media');
+      document.querySelectorAll('.sq-media.qa-open').forEach((m) => { if (m !== media) m.classList.remove('qa-open'); });
       media?.classList.toggle('qa-open');
       return;
     }
@@ -1459,8 +1510,21 @@
     const qaAdd = e.target.closest('[data-qa-add]');
     if (qaAdd) {
       e.stopPropagation();
-      qaAdd.closest('.v-card-media')?.classList.remove('qa-open');
+      qaAdd.closest('.sq-media')?.classList.remove('qa-open');
       addToCart(qaAdd.dataset.qaAdd, qaAdd.dataset.sz);
+      return;
+    }
+
+    const vbtn = e.target.closest('.sq-vbtn');
+    if (vbtn) {
+      gridCols = Number(vbtn.dataset.cols) || 3;
+      renderCatalog();
+      return;
+    }
+
+    const fpsz = e.target.closest('.sq-fpsz');
+    if (fpsz) {
+      fpsz.classList.toggle('active');
       return;
     }
 
@@ -1513,10 +1577,43 @@
     if (bpRm) { bundlePicks.splice(Number(bpRm.dataset.bpRm), 1); renderBundleBuilder(); return; }
 
     // Dismiss open quick-add bars when clicking elsewhere
-    if (!e.target.closest('.v-card-media')) {
-      document.querySelectorAll('.v-card-media.qa-open').forEach((m) => m.classList.remove('qa-open'));
+    if (!e.target.closest('.sq-media')) {
+      document.querySelectorAll('.sq-media.qa-open').forEach((m) => m.classList.remove('qa-open'));
     }
   });
+
+  // Left Filter Drawer events
+  document.getElementById('openFilterBtn')?.addEventListener('click', () => {
+    const r = document.querySelector(`input[name="fpCat"][value="${activeFilter}"]`);
+    if (r) r.checked = true;
+    document.getElementById('filterDrawer')?.classList.add('open');
+  });
+  document.getElementById('fpApplyBtn')?.addEventListener('click', () => {
+    const checkedCat = document.querySelector('input[name="fpCat"]:checked');
+    if (checkedCat) activeFilter = checkedCat.value;
+    filterInStock = !!document.getElementById('fpInStock')?.checked;
+    filterOutStock = !!document.getElementById('fpOutStock')?.checked;
+    filterSizes = Array.from(document.querySelectorAll('.sq-fpsz.active')).map((b) => b.dataset.fpsz);
+    const mnRaw = document.getElementById('fpMinPrice')?.value;
+    const mxRaw = document.getElementById('fpMaxPrice')?.value;
+    filterMinPrice = mnRaw ? Number(mnRaw) : null;
+    filterMaxPrice = mxRaw ? Number(mxRaw) : null;
+    closeOverlay('filterDrawer');
+    renderCatalog();
+  });
+  document.getElementById('fpClearBtn')?.addEventListener('click', () => {
+    clearAllFilters();
+    closeOverlay('filterDrawer');
+  });
+
+  // Mobile & Footer search triggers
+  const openSearchModal = () => {
+    document.getElementById('searchModal')?.classList.add('open');
+    renderSearchResults('');
+    setTimeout(() => document.getElementById('searchInput')?.focus(), 80);
+  };
+  document.getElementById('mobSearchBtn')?.addEventListener('click', openSearchModal);
+  document.getElementById('footerSearchBtn')?.addEventListener('click', openSearchModal);
 
   document.getElementById('vSortSelect')?.addEventListener('change', (e) => {
     activeSort = e.target.value;
