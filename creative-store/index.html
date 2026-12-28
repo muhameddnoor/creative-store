@@ -9,13 +9,22 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Archivo:wght@400;500;600;700&family=Permanent+Marker&family=Rock+Salt&family=Rubik+Spray+Paint&family=Sedgwick+Ave+Display&display=swap" />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Archivo:wght@400;500;600;700&family=Permanent+Marker&family=Rock+Salt&family=Rubik+Spray+Paint&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Archivo:wght@400;500;600;700&family=Permanent+Marker&family=Rock+Salt&family=Rubik+Spray+Paint&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet" /></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Archivo:wght@400;500;600;700&family=Permanent+Marker&family=Rock+Salt&family=Rubik+Spray+Paint&family=Sedgwick+Ave+Display&family=Water+Brush&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Archivo:wght@400;500;600;700&family=Permanent+Marker&family=Rock+Salt&family=Rubik+Spray+Paint&family=Sedgwick+Ave+Display&family=Water+Brush&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Archivo:wght@400;500;600;700&family=Permanent+Marker&family=Rock+Salt&family=Rubik+Spray+Paint&family=Sedgwick+Ave+Display&family=Water+Brush&display=swap" rel="stylesheet" /></noscript>
 
-  <link rel="stylesheet" href="styles.css?v=statiq2" />
+  <link rel="stylesheet" href="styles.css?v=statiq3" />
 </head>
 <body>
+  <!-- ========== STATIQ-STYLE GRAFFITI INTRO SPLASH LANDING ========== -->
+  <div class="sq-splash" id="sqSplash" aria-label="CREATIVE intro">
+    <div class="sq-splash-inner">
+      <div class="sq-splash-logo" id="sqSplashLogo">CREATIVE</div>
+      <span class="sq-splash-sub">DROP 26 · 420 GSM BOXY CREWNECKS</span>
+      <button type="button" class="sq-splash-enter" id="sqSplashEnter">Enter Store →</button>
+    </div>
+  </div>
+
   <div class="sq-shell" id="appShell">
     <!-- ========== STICKY FROSTED WHITE HEADER (statiq.zeris.pro style) ========== -->
     <header class="sq-header" id="vHeader">
@@ -478,9 +487,34 @@
     </div>
   </div>
 
+  <!-- ========== SHIPPING & RETURNS MODAL (Exact Statiq PDP Modal) ========== -->
+  <div class="overlay-root" id="shippingModal" aria-hidden="true">
+    <div class="overlay-backdrop" data-close="shippingModal"></div>
+    <div class="modal-wrap">
+      <div class="modal-card narrow" style="max-width:520px;">
+        <button type="button" class="modal-close" data-close="shippingModal" aria-label="Close">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <div style="padding:2rem;display:flex;flex-direction:column;gap:0.9rem;font-size:13.5px;line-height:1.6;">
+          <div>
+            <span class="v-kicker">ALL 27 EGYPTIAN GOVERNORATES</span>
+            <h3 style="font-family:var(--font-heading);font-size:28px;font-weight:700;text-transform:uppercase;line-height:1;">SHIPPING &amp; RETURNS</h3>
+          </div>
+          <div style="border-top:1px solid var(--line);padding-top:0.8rem;display:flex;flex-direction:column;gap:0.5rem;">
+            <p><strong>Delivery Time:</strong> 2–4 working days anywhere in Egypt.</p>
+            <p><strong>Rates:</strong> Cairo &amp; Giza <strong>LE 70</strong> · Alex &amp; Delta <strong>LE 85–95</strong> · Upper Egypt &amp; Sinai <strong>LE 100–135</strong>.</p>
+            <p><strong>Free Shipping:</strong> Automatically unlocked on <strong>3-Pack (LE 2,500)</strong> and <strong>4-Pack (LE 3,200)</strong> bundles.</p>
+            <p><strong>Payment:</strong> Zero deposit required. Pay full Cash on Delivery (open &amp; inspect allowed) or optional InstaPay / Vodafone Cash (<code>01027078745</code>).</p>
+            <p><strong>Exchanges:</strong> 10-day size exchange · 2-day refund for manufacturing defects.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-  <script src="products.js?v=statiq2"></script>
-  <script src="app.js?v=statiq2"></script>
+  <script src="products.js?v=statiq3"></script>
+  <script src="app.js?v=statiq3"></script>
 </body>
 </html>

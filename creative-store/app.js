@@ -429,193 +429,256 @@
     renderCatalog();
   }
 
-  // ---------- Full-Page VOID Product Detail Page (PDP) ----------
+  // ---------- Exact 3-Column Statiq Product Detail Page (PDP) ----------
+  let pdpSlideIdx = 0;
   function renderPDP(productId) {
     const root = document.getElementById('vProductRoot');
     const p = getProducts().find((x) => x.id === productId) || getProducts()[0];
     if (!root || !p) return;
 
+    pdpSlideIdx = 0;
     const firstAvail = SIZES.find((sz) => Number(p.stock?.[sz] ?? 0) > 0) || 'L';
     if (Number(p.stock?.[pdpSelectedSize] ?? 0) <= 0) pdpSelectedSize = firstAvail;
 
     const stockSum = totalStock(p);
     const isOut = stockSum <= 0;
     const isWished = wishlist.includes(p.id);
-    const tiers = getBundleTiers();
+    const hasDiscount = p.compareAt && Number(p.compareAt) > Number(p.price);
     const galleryImgs = [{ src: p.frontImg, label: 'Front' }];
     if (p.backImg) galleryImgs.push({ src: p.backImg, label: 'Back' });
-    const related = getProducts().filter((x) => x.id !== p.id).slice(0, 4);
-    const ctl = getProducts().filter((x) => x.id !== p.id && totalStock(x) > 0).slice(0, 3);
-    const saveAmt = p.compareAt && p.compareAt > p.price ? p.compareAt - p.price : 0;
+
+    const wearWith = getProducts().find((x) => x.id !== p.id && totalStock(x) > 0);
+    const moreItems = getProducts().filter((x) => x.id !== p.id).slice(0, 4);
+    const sizeNames = { M: 'Medium', L: 'Large', XL: 'XL', '2XL': '2XL' };
+    const catLabel = (p.category?.[0] || 'crewnecks').replace('-', ' & ').replace(/\b\w/g, (c) => c.toUpperCase());
 
     root.innerHTML = `
-      <div class="v-pdp-wrap">
-        <div class="v-pdp-crumb">
-          <button type="button" data-nav="overview">Home</button>
-          <span>/</span>
-          <button type="button" data-mega-filter="${esc(p.category?.[0] || 'all')}">${esc((p.category?.[0] || 'Crewnecks').toUpperCase())}</button>
-          <span>/</span>
-          <span>${esc(p.nameEn)}</span>
-        </div>
-
-        <div class="v-pdp-grid">
-          <!-- Left 2-Column Editorial Gallery -->
-          <div class="v-pdp-gallery">
-            ${galleryImgs.map((im, i) => `
-              <div class="v-pdp-photo ${galleryImgs.length === 1 ? 'span2' : ''}">
-                <img src="${esc(im.src)}" alt="${esc(p.nameEn)} ${im.label}" />
-                <span class="v-card-badge" style="top:auto;bottom:0.75rem;left:0.75rem;background:rgba(255,255,255,0.86);color:#0b0d10;border:1px solid rgba(15,23,42,0.1);">${im.label}</span>
-              </div>
-            `).join('')}
-          </div>
-
-          <!-- Right Sticky Frosted Buy Box -->
-          <aside class="v-pdp-buybox">
-            <div class="v-pdp-sku-row">
-              <span>${esc(p.sku || 'CR')} · ${esc(p.gsm || '420 GSM')}</span>
-              <span>${esc(p.fitEn || 'Boxy Oversized')}</span>
-            </div>
-            <h1>${esc(p.nameEn)}</h1>
-            <div class="v-pdp-prices">
-              <span class="now">${money(p.price)}</span>
-              ${saveAmt ? `<span class="was">${money(p.compareAt)}</span><span class="v-pdp-save-tag">SAVE ${money(saveAmt)}</span>` : ''}
-            </div>
-
-            <p style="font-size:0.86rem;line-height:1.58;color:var(--ink-2);">${esc(p.descEn)}</p>
-
-            <div class="v-pdp-swatch-row">
-              <img src="${esc(p.frontImg)}" alt="" class="v-pdp-thumb" />
-              <div style="font-size:0.76rem;">
-                <strong style="display:block;">Washed Black · Heavy Fleece</strong>
-                <span style="color:var(--text-dim);display:block;margin-top:0.15rem;">420 GSM · Signature Boxy Cut</span>
+      <div class="sq-pdp-shell">
+        <div class="sq-pdp-3col">
+          <!-- LEFT STICKY COLUMN -->
+          <div class="sq-pdp-left">
+            <div class="sq-pdp-back-wrap">
+              <button type="button" class="sq-pdp-back" data-nav="overview">← Back</button>
+              <div class="sq-pdp-crumb" style="margin-top:12px;">
+                <button type="button" data-nav="overview">Shop</button>
+                <span>/</span>
+                <button type="button" data-mega-filter="${esc(p.category?.[0] || 'all')}">${esc(catLabel)}</button>
               </div>
             </div>
 
-            <div>
-              <div class="v-pdp-sz-head">
-                <span>SELECT SIZE: <strong id="pdpSzLbl">${isOut ? 'SOLD OUT' : pdpSelectedSize}</strong></span>
-                <button type="button" id="pdpSizeGuideBtn" style="text-decoration:underline;color:var(--ink-2);font-weight:600;">Size Chart (M–2XL)</button>
-              </div>
-              <div class="v-pdp-sz-grid" id="pdpSzGrid">
-                ${SIZES.map((sz) => {
-                  const qty = Number(p.stock?.[sz] ?? 0);
-                  return `<button type="button" class="v-pdp-sz-btn ${sz === pdpSelectedSize && qty > 0 ? 'active' : ''}" data-pdp-sz="${sz}" ${qty <= 0 ? 'disabled' : ''}>${sz}</button>`;
-                }).join('')}
-              </div>
-              <div class="v-pdp-stock-hint ${stockSum > 5 ? 'ok' : ''}" style="margin-top:0.42rem;">
-                ${isOut ? 'Currently out of stock — restocking soon.' : (Number(p.stock?.[pdpSelectedSize] ?? 0) <= 3 ? `Only ${p.stock[pdpSelectedSize]} left in ${pdpSelectedSize}` : `${p.stock[pdpSelectedSize]} ready to ship in ${pdpSelectedSize}`)}
-              </div>
+            <div class="sq-pdp-specs-block">
+              <ul class="sq-pdp-specs">
+                <li>${esc(p.gsm || '420 GSM')} brushed fleece</li>
+                <li>Washed black acid finish</li>
+                <li>${esc(p.printEn || 'High-density streetwear print')}</li>
+                <li>${esc(p.fitEn || 'Boxy oversized fit')}</li>
+              </ul>
             </div>
 
-            <!-- Profit-Smart Bundle Upsell Inside PDP -->
-            <div class="v-pdp-bundle-box">
-              <strong>Bundle &amp; Save automatically in bag:</strong>
-              <div class="v-pdp-btier-row">
-                <div class="v-pdp-btier" data-tier-jump="2"><b>2-PACK</b><span>LE ${tiers[2].price.toLocaleString()}</span><div style="color:var(--text-dim);">Save 150</div></div>
-                <div class="v-pdp-btier" data-tier-jump="3" style="border-color:#0b0d10;"><b>3-PACK ★</b><span>LE ${tiers[3].price.toLocaleString()}</span><div style="color:var(--green);font-weight:700;">+Free Ship</div></div>
-                <div class="v-pdp-btier" data-tier-jump="4"><b>4-PACK</b><span>LE ${tiers[4].price.toLocaleString()}</span><div style="color:var(--green);font-weight:700;">Save 600</div></div>
-              </div>
-            </div>
+            <p class="sq-pdp-fitnote">
+              Measurements: M 64×60 · L 66×62 · XL 68×64 · 2XL 70×66 cm (±1–2 cm). True to size.
+            </p>
 
-            <div class="v-pdp-cta-row">
-              <button type="button" class="v-pdp-add-btn" id="pdpAddBtn" ${isOut ? 'disabled' : ''}>
-                ${isOut ? 'Sold Out' : `Add to Bag · ${money(p.price)}`}
-              </button>
-              <button type="button" class="v-pdp-icon-sq ${isWished ? 'active' : ''}" data-wish="${esc(p.id)}" aria-label="Save">
-                <svg viewBox="0 0 24 24"><path d="M12 20.4l-1.45-1.32C5.4 14.4 2 11.32 2 7.5 2 4.5 4.42 2.1 7.45 2.1c1.74 0 3.41.81 4.55 2.09A6.06 6.06 0 0116.55 2.1C19.58 2.1 22 4.5 22 7.5c0 3.82-3.4 6.9-8.55 11.58L12 20.4z"/></svg>
-              </button>
-            </div>
-
-            <div class="v-pdp-trust">
-              <div><b>No Deposit</b>Pay Cash on Delivery</div>
-              <div><b>2–4 Days</b>All 27 Governorates</div>
-              <div><b>10-Day</b>Easy Size Exchange</div>
-            </div>
-
-            ${ctl.length ? `
-              <div class="v-ctl">
-                <span class="v-mega-lbl">COMPLETE THE LOOK</span>
-                <div class="v-ctl-list">
-                  ${ctl.map((x) => {
-                    const sz = SIZES.find((s) => Number(x.stock?.[s] ?? 0) > 0) || 'L';
-                    return `
-                      <div class="v-ctl-row">
-                        <img src="${esc(x.frontImg)}" alt="${esc(x.nameEn)}" />
-                        <div>
-                          <strong data-open-pdp="${esc(x.id)}" style="cursor:pointer;">${esc(x.nameEn)}</strong>
-                          <span>${money(x.price)} · Pair for LE 1,750 DUO</span>
-                        </div>
-                        <button type="button" class="v-ctl-add" data-qa-add="${esc(x.id)}" data-sz="${sz}">+ ${sz}</button>
-                      </div>`;
-                  }).join('')}
+            ${wearWith ? `
+              <div class="sq-pdp-wiw-block">
+                <div class="sq-wiw-title">Wear it with</div>
+                <div class="sq-wiw-card">
+                  <img src="${esc(wearWith.frontImg)}" alt="${esc(wearWith.nameEn)}" class="sq-wiw-img" data-open-pdp="${esc(wearWith.id)}" />
+                  <div class="sq-wiw-meta">
+                    <strong data-open-pdp="${esc(wearWith.id)}">${esc(wearWith.nameEn)}</strong>
+                    <span>${money(wearWith.price)}.00</span>
+                    <select class="sq-wiw-sel" id="wiwSizeSel" aria-label="Select size">
+                      ${SIZES.filter((s) => Number(wearWith.stock?.[s] ?? 0) > 0).map((s) => `<option value="${s}">${sizeNames[s] || s}</option>`).join('')}
+                    </select>
+                  </div>
+                  <button type="button" class="sq-wiw-add" id="wiwAddBtn" data-id="${esc(wearWith.id)}" aria-label="Add pairing">+</button>
                 </div>
               </div>` : ''}
 
-            <div class="v-acc">
-              <details open>
-                <summary>Size Chart (Official cm)</summary>
-                <div class="v-acc-body">
-                  <table class="size-table" style="font-size:0.78rem;">
-                    <thead><tr><th>Size</th><th>Length</th><th>Width</th></tr></thead>
-                    <tbody>
-                      ${getSizeChart().map((r) => `<tr><td>${r.size}</td><td>${r.length} cm</td><td>${r.width} cm</td></tr>`).join('')}
-                    </tbody>
-                  </table>
-                  <p class="size-note" style="margin-top:0.4rem;">*Measurements may vary by ± 1–2 cm.</p>
-                </div>
-              </details>
-              <details>
-                <summary>Product Details &amp; Print</summary>
-                <div class="v-acc-body">
-                  <p><strong>Fabric:</strong> 420 GSM Heavyweight brushed cotton fleece.</p>
-                  <p><strong>Fit:</strong> Dropped-shoulder boxy oversized silhouette.</p>
-                  <p><strong>Print:</strong> ${esc(p.printEn || 'High-density screen print')}.</p>
-                </div>
-              </details>
-              <details>
-                <summary>Shipping &amp; Payment (Egypt)</summary>
-                <div class="v-acc-body">
-                  <p>Delivery to all <strong>27 Egyptian governorates</strong> within 2–4 working days. Cairo &amp; Giza LE 70, Delta/Alex LE 85–95, Upper Egypt/Sinai LE 100–135. <strong>FREE shipping</strong> on 3-Pack &amp; 4-Pack bundles. Pay full Cash on Delivery or via InstaPay / Vodafone Cash (01027078745).</p>
-                </div>
-              </details>
+            <div class="sq-pdp-links">
+              <button type="button" id="pdpSizeGuideBtn">Size guide</button>
+              <button type="button" id="pdpShippingBtn">Shipping &amp; returns</button>
             </div>
-          </aside>
+          </div>
+
+          <!-- CENTER PURE WHITE STAGE GALLERY + INTERACTIVE LOUPE -->
+          <div class="sq-pdp-center">
+            <div class="sq-stage-wrap" id="sqStageWrap">
+              <img src="${esc(galleryImgs[0].src)}" alt="${esc(p.nameEn)}" class="sq-stage-img" id="sqStageImg" />
+              <div class="sq-loupe" id="sqLoupe" aria-hidden="true"></div>
+              ${galleryImgs.length > 1 ? `<button type="button" class="sq-stage-arrow" id="sqStageNext" aria-label="Next photo">→</button>` : ''}
+            </div>
+            ${galleryImgs.length > 1 ? `
+              <div class="sq-stage-dots">
+                <span id="sqSlideNum">1 / ${galleryImgs.length}</span>
+                ${galleryImgs.map((_, i) => `<button type="button" class="sq-sdot ${i === 0 ? 'active' : ''}" data-sidx="${i}" aria-label="Photo ${i + 1}"></button>`).join('')}
+              </div>` : ''}
+          </div>
+
+          <!-- RIGHT STICKY BUY BOX -->
+          <div class="sq-pdp-right">
+            <div class="sq-pdp-title-block">
+              <h1 class="sq-pdp-title">${esc(p.nameEn)}</h1>
+            </div>
+
+            <div class="sq-pdp-price-block">
+              <div class="sq-pdp-price">
+                <span>${money(p.price)}.00</span>
+                ${hasDiscount ? `<span class="was">${money(p.compareAt)}.00</span>` : ''}
+              </div>
+            </div>
+
+            <div class="sq-pdp-opts-block" style="display:flex;flex-direction:column;gap:18px;">
+              <div>
+                <div class="sq-opt-lbl">Color <strong>Washed Black</strong></div>
+                <span class="sq-color-dot" title="Washed Black"></span>
+              </div>
+              <div>
+                <div class="sq-opt-lbl">Size <strong id="pdpSzLbl">${isOut ? 'Sold out' : (sizeNames[pdpSelectedSize] || pdpSelectedSize)}</strong></div>
+                <div class="sq-sz-grid" id="pdpSzGrid">
+                  ${SIZES.map((sz) => {
+                    const qty = Number(p.stock?.[sz] ?? 0);
+                    return `<button type="button" class="sq-sz-pill ${sz === pdpSelectedSize && qty > 0 ? 'active' : ''}" data-pdp-sz="${sz}" ${qty <= 0 ? 'disabled' : ''}>${sz}</button>`;
+                  }).join('')}
+                </div>
+                ${!isOut && Number(p.stock?.[pdpSelectedSize] ?? 0) <= 3
+                  ? `<div class="v-pdp-stock-hint" style="margin-top:8px;">Only ${p.stock[pdpSelectedSize]} left in ${pdpSelectedSize}</div>`
+                  : ''}
+              </div>
+            </div>
+
+            <div class="sq-pdp-cta-block" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="sq-pdp-cta-row">
+                <button type="button" class="sq-pdp-atc" id="pdpAddBtn" ${isOut ? 'disabled' : ''}>
+                  ${isOut ? 'Sold out' : 'Add to bag'}
+                </button>
+                <button type="button" class="sq-pdp-fav-sq ${isWished ? 'active' : ''}" data-wish="${esc(p.id)}" aria-label="Save to favorites">
+                  <svg viewBox="0 0 24 24"><path d="M12 20.2l-1.4-1.28C5.4 14.3 2 11.2 2 7.4 2 4.4 4.4 2 7.4 2c1.7 0 3.3.8 4.6 2.1A6 6 0 0116.6 2C19.6 2 22 4.4 22 7.4c0 3.8-3.4 6.9-8.6 11.52L12 20.2z"/></svg>
+                </button>
+              </div>
+              <button type="button" class="sq-pdp-bundle-line" data-nav="bundle">
+                2-Pack LE 1,750 · 3-Pack LE 2,500 + Free Ship · 4-Pack LE 3,200 →
+              </button>
+            </div>
+          </div>
         </div>
 
-        <section class="v-pdp-related">
-          <div class="v-bs-head">
-            <div><span class="v-kicker">MORE FROM DROP 26</span><h2>YOU MAY ALSO LIKE</h2></div>
-            <button type="button" class="v-link-u" data-mega-filter="all">View All →</button>
-          </div>
-          <div class="v-grid-4">${related.map(productCardHTML).join('')}</div>
+        <!-- MORE FROM THE DROP (4-COL GRID) -->
+        <section class="sq-pdp-more">
+          <h2>More from the drop</h2>
+          <div class="v-grid-4">${moreItems.map(productCardHTML).join('')}</div>
         </section>
       </div>
 
-      <div class="v-pdp-mobile-bar">
+      <!-- Sticky Mobile Buy Bar -->
+      <div class="sq-buy-bar">
         <div>
-          <strong style="display:block;font-size:0.82rem;">${esc(p.nameEn)}</strong>
-          <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--sale);font-weight:700;">${money(p.price)} · Size ${pdpSelectedSize}</span>
+          <strong>${esc(p.nameEn)}</strong>
+          <span>${money(p.price)}.00</span>
         </div>
-        <button type="button" class="btn btn-primary btn-sm" id="pdpMobAddBtn" ${isOut ? 'disabled' : ''}>${isOut ? 'Sold Out' : 'Add to Bag'}</button>
+        <button type="button" id="pdpMobAddBtn" ${isOut ? 'disabled' : ''}>${isOut ? 'Sold out' : 'Add to bag'}</button>
       </div>
     `;
 
+    // Slide switcher (front/back)
+    const setSlide = (idx) => {
+      if (!galleryImgs.length) return;
+      pdpSlideIdx = (idx + galleryImgs.length) % galleryImgs.length;
+      const img = document.getElementById('sqStageImg');
+      const num = document.getElementById('sqSlideNum');
+      if (img) img.src = galleryImgs[pdpSlideIdx].src;
+      if (num) num.textContent = `${pdpSlideIdx + 1} / ${galleryImgs.length}`;
+      root.querySelectorAll('.sq-sdot').forEach((d, i) => d.classList.toggle('active', i === pdpSlideIdx));
+      const loupe = document.getElementById('sqLoupe');
+      if (loupe) loupe.style.backgroundImage = `url('${galleryImgs[pdpSlideIdx].src}')`;
+    };
+    document.getElementById('sqStageNext')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setSlide(pdpSlideIdx + 1);
+    });
+    root.querySelectorAll('.sq-sdot').forEach((d) => {
+      d.addEventListener('click', () => setSlide(Number(d.dataset.sidx)));
+    });
+
+    // Interactive Circular Glass Magnifying Loupe (exact Statiq feature!)
+    const wrap = document.getElementById('sqStageWrap');
+    const loupe = document.getElementById('sqLoupe');
+    if (wrap && loupe) {
+      let loupeActive = false;
+      const updateLoupe = (ev) => {
+        const rect = wrap.getBoundingClientRect();
+        const x = Math.max(0, Math.min(rect.width, ev.clientX - rect.left));
+        const y = Math.max(0, Math.min(rect.height, ev.clientY - rect.top));
+        const zoom = 2.15;
+        loupe.style.left = `${x}px`;
+        loupe.style.top = `${y}px`;
+        loupe.style.backgroundImage = `url('${galleryImgs[pdpSlideIdx].src}')`;
+        loupe.style.backgroundSize = `${rect.width * zoom}px ${rect.height * zoom}px`;
+        loupe.style.backgroundPosition = `${-(x * zoom - 98)}px ${-(y * zoom - 98)}px`;
+      };
+      wrap.addEventListener('click', (ev) => {
+        if (window.innerWidth < 990) return;
+        loupeActive = !loupeActive;
+        wrap.classList.toggle('loupe-on', loupeActive);
+        if (loupeActive) updateLoupe(ev);
+      });
+      wrap.addEventListener('mousemove', (ev) => {
+        if (loupeActive) updateLoupe(ev);
+      });
+      wrap.addEventListener('mouseleave', () => {
+        loupeActive = false;
+        wrap.classList.remove('loupe-on');
+      });
+    }
+
+    // Size selector
     root.querySelectorAll('[data-pdp-sz]').forEach((btn) => {
       btn.addEventListener('click', () => {
         pdpSelectedSize = btn.dataset.pdpSz;
         root.querySelectorAll('[data-pdp-sz]').forEach((b) => b.classList.toggle('active', b === btn));
         const lbl = document.getElementById('pdpSzLbl');
-        if (lbl) lbl.textContent = pdpSelectedSize;
+        if (lbl) lbl.textContent = sizeNames[pdpSelectedSize] || pdpSelectedSize;
       });
     });
-    const doAdd = () => {
-      if (isOut) return;
-      addToCart(p.id, pdpSelectedSize);
-    };
+
+    // Wear it with quick add
+    document.getElementById('wiwAddBtn')?.addEventListener('click', (e) => {
+      const id = e.currentTarget.dataset.id;
+      const sz = document.getElementById('wiwSizeSel')?.value || 'L';
+      addToCart(id, sz);
+    });
+
+    const doAdd = () => { if (!isOut) addToCart(p.id, pdpSelectedSize); };
     document.getElementById('pdpAddBtn')?.addEventListener('click', doAdd);
     document.getElementById('pdpMobAddBtn')?.addEventListener('click', doAdd);
     document.getElementById('pdpSizeGuideBtn')?.addEventListener('click', openSizeGuideModal);
+    document.getElementById('pdpShippingBtn')?.addEventListener('click', () => {
+      document.getElementById('shippingModal')?.classList.add('open');
+    });
   }
+
+  // ---------- Graffiti Intro Splash Landing (once per session or ?intro=1) ----------
+  (function initSplash() {
+    const splash = document.getElementById('sqSplash');
+    if (!splash) return;
+    const force = new URLSearchParams(location.search).get('intro') === '1';
+    let seen = false;
+    try { seen = sessionStorage.getItem('cr_splash_seen_v1') === '1'; } catch {}
+    if (seen && !force) {
+      splash.classList.add('hidden');
+      return;
+    }
+    const dismiss = () => {
+      splash.classList.add('hidden');
+      try { sessionStorage.setItem('cr_splash_seen_v1', '1'); } catch {}
+    };
+    splash.addEventListener('click', dismiss);
+    document.getElementById('sqSplashEnter')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dismiss();
+    });
+    setTimeout(dismiss, 2400);
+  })();
 
   // ---------- Wishlist ----------
   function toggleWish(id) {
