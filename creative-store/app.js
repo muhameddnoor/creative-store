@@ -1629,20 +1629,23 @@
     }
   });
 
-  // 4-Font Rotating Header Wordmark ("CREATIVE" cycles smoothly across 4 styles)
+  // 4-Font Graffiti Animated Header Wordmark ("CREATIVE" stamps through 4 street fonts)
   const wordmarkEl = document.getElementById('rotatingWordmark');
   if (wordmarkEl) {
     let wfIdx = 0;
     const wfClasses = ['wf-0', 'wf-1', 'wf-2', 'wf-3'];
     setInterval(() => {
+      wordmarkEl.classList.remove('stamp-in');
       wordmarkEl.classList.add('swapping');
       setTimeout(() => {
         wordmarkEl.classList.remove(...wfClasses);
         wfIdx = (wfIdx + 1) % wfClasses.length;
         wordmarkEl.classList.add(wfClasses[wfIdx]);
         wordmarkEl.classList.remove('swapping');
-      }, 210);
-    }, 1700);
+        void wordmarkEl.offsetWidth;
+        wordmarkEl.classList.add('stamp-in');
+      }, 150);
+    }, 1350);
   }
 
   // ---------- Boot ----------
