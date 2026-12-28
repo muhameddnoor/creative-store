@@ -32,8 +32,8 @@ const STORAGE_KEYS = {
   notifications: 'cr_oms_notifications_v1',
   audit: 'cr_oms_audit_v1',
   storefrontOrders: 'cr_orders',
-  storefrontCatalog: 'cr_catalog_v1',
-  storefrontConfig: 'cr_store_config_v1',
+  storefrontCatalog: 'cr_catalog_v2',
+  storefrontConfig: 'cr_store_config_v2',
 };
 
 export interface OmsSnapshot {
@@ -80,6 +80,7 @@ function mergeStorefrontOrders(existing: Order[]): Order[] {
     const num = String(raw.code || '').trim();
     if (!num || known.has(num)) continue;
     known.add(num);
+
     const addrText = String(raw.address || '');
     const addrParts = addrText.split(',').map((s) => s.trim());
     const payMethodRaw = String(raw.payMethod || 'cod').toUpperCase();
@@ -88,11 +89,44 @@ function mergeStorefrontOrders(existing: Order[]): Order[] {
       : payMethodRaw.includes('VF') || payMethodRaw.includes('VODA')
         ? 'VODAFONE_CASH'
         : 'COD';
+
     const total = Number(raw.total || 950);
-    const dep = Number(raw.depositAmt || 0);
-    const rem = Number(raw.remainingAmt ?? Math.max(0, total - dep));
-    const isFull = raw.payPlan === 'full100';
-    const itemsStr = String(raw.items || 'CREATIVE Crewneck (M) x1');
+    const subtotal = Number(raw.subtotal ?? total);
+    const discount = Number(raw.discount ?? 0);
+    const shippingFee = Number(raw.shippingFee ?? 0);
+    const isCod = method === 'COD';
+    const dep = Number(raw.depositAmount ?? raw.depositAmt ?? (isCod ? 0 : total));
+    const codAmt = Number(raw.codAmount ?? raw.remainingAmt ?? (isCod ? Math.max(0, total - dep) : 0));
+    const createdAt = String(raw.createdAt || new Date().toISOString());
+
+    const rawItems = raw.items;
+    const parsedItems = Array.isArray(rawItems)
+      ? rawItems.map((it: Record<string, unknown>, i: number) => ({
+          id: `sf-it-${num}-${i}`,
+          sku: String(it.sku || (it.custom ? 'CUST' : `CR-0${(i % 9) + 1}`)),
+          name: String(it.name || 'CREATIVE Crewneck'),
+          color: String(it.colorName || 'Washed Black'),
+          size: String(it.size || 'L'),
+          qty: Math.max(1, Number(it.qty || 1)),
+          unitPrice: Number(it.price || 950),
+          isCustom: Boolean(it.custom),
+          productionStatus: 'PENDING' as const,
+        }))
+      : String(rawItems || 'CREATIVE Crewneck (L) x1')
+          .split(',')
+          .map((seg, i) => ({
+            id: `sf-it-${num}-${i}`,
+            sku: seg.includes('CUSTOM') ? 'CUST' : `CR-0${(i % 9) + 1}`,
+            name: seg.trim(),
+            color: 'Washed Black',
+            size: seg.match(/\((M|L|XL|2XL|S|XXL)\)/)?.[1] || 'L',
+            qty: Number(seg.match(/x(\d+)/i)?.[1] || 1),
+            unitPrice: 950,
+            isCustom: seg.includes('CUSTOM'),
+            productionStatus: 'PENDING' as const,
+          }));
+
+    const hasStructuredAddr = Boolean(raw.street || raw.area || raw.governorate);
 
     imported.push({
       id: `sf-${num}`,
@@ -101,44 +135,35 @@ function mergeStorefrontOrders(existing: Order[]): Order[] {
       customerName: String(raw.name || 'Storefront Customer'),
       phone: String(raw.phone || ''),
       shippingAddress: {
-        governorate: 'Cairo',
-        area: addrParts[0] || '',
-        street: addrParts[1] || addrText,
-        building: (addrText.match(/Bldg\s*([^,]+)/i)?.[1] || '').trim(),
-        floor: (addrText.match(/Floor\s*([^,]+)/i)?.[1] || '').trim(),
-        apartment: (addrText.match(/Apt\s*([^,(]+)/i)?.[1] || '').trim(),
+        governorate: String(raw.governorate || 'Cairo'),
+        area: String(raw.area || addrParts[0] || ''),
+        street: String(raw.street || addrParts[1] || addrText),
+        building: String(raw.building || (addrText.match(/Bldg\s*([^,]+)/i)?.[1] || '')).trim(),
+        floor: String(raw.floor || (addrText.match(/Floor\s*([^,]+)/i)?.[1] || '')).trim(),
+        apartment: String(raw.apartment || (addrText.match(/Apt\s*([^,(]+)/i)?.[1] || '')).trim(),
+        landmark: raw.landmark ? String(raw.landmark) : undefined,
         mapUrl: raw.mapUrl ? String(raw.mapUrl) : undefined,
       },
-      addressVerified: Boolean(raw.mapUrl),
+      addressVerified: Boolean(raw.mapUrl || (hasStructuredAddr && raw.street && raw.building)),
       fitProfile: raw.height && raw.weight ? { heightCm: Number(raw.height), weightKg: Number(raw.weight) } : undefined,
-      stage: raw.mapUrl ? '03_PENDING_CONFIRMATION' : '02_NEEDS_ADDRESS_CONFIRMATION',
-      extraStatuses: [isFull ? 'DEPOSIT_PAID' : 'DEPOSIT_PENDING'],
+      stage: raw.mapUrl || (raw.street && raw.building) ? '04_CONFIRMED' : '02_NEEDS_ADDRESS_CONFIRMATION',
+      extraStatuses: isCod ? [] : ['DEPOSIT_PAID'],
       paymentMethod: method,
-      depositStatus: isFull ? 'FULL_PAID' : dep > 0 ? 'DEPOSIT_PENDING' : 'NONE',
-      depositAmount: dep,
-      codAmount: rem,
-      subtotal: total,
-      discount: 0,
-      shippingFee: 0,
+      depositStatus: isCod ? 'NONE' : 'FULL_PAID',
+      depositAmount: isCod ? 0 : dep,
+      codAmount: codAmt,
+      subtotal,
+      discount,
+      shippingFee,
       total,
       source: 'STOREFRONT',
-      items: itemsStr.split(',').map((seg, i) => ({
-        id: `sf-it-${num}-${i}`,
-        sku: seg.includes('CUSTOM') ? 'CUST' : `CR-0${(i % 9) + 1}`,
-        name: seg.trim(),
-        color: 'Washed Black',
-        size: seg.match(/\((S|M|L|XL|XXL)\)/)?.[1] || 'M',
-        qty: Number(seg.match(/x(\d+)/i)?.[1] || 1),
-        unitPrice: 950,
-        isCustom: seg.includes('CUSTOM'),
-        productionStatus: 'PENDING',
-      })),
+      items: parsedItems,
       timeline: [
-        { at: new Date().toISOString(), actor: 'Storefront Sync', label: 'Synced from live checkout', labelAr: 'تم استيراد الطلب من صفحة الدفع', stage: '01_NEW_ORDER' },
+        { at: createdAt, actor: 'Storefront Sync', label: 'Order synced from live checkout (no deposit)', labelAr: 'تم استلام الطلب منظماً من المتجر', stage: '01_NEW_ORDER' },
       ],
       isDemo: false,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      createdAt,
+      updatedAt: createdAt,
     });
   }
 

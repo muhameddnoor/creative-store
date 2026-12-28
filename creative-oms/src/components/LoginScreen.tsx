@@ -20,36 +20,36 @@ export const LoginScreen: React.FC = () => {
       <div className="glass-card w-full max-w-md space-y-5 rounded-3xl p-7">
         <div className="flex items-center justify-between">
           <div>
-            <span className="font-mono text-[10px] tracking-widest text-[#A78BFA] uppercase">CREATIVE® OMS</span>
-            <h1 className="mt-1 text-2xl font-bold text-white">دخول الإدارة فقط</h1>
-            <p className="mt-0.5 text-xs text-zinc-400">
+            <span className="font-mono text-[10px] font-bold tracking-[0.2em] text-zinc-500 uppercase">CREATIVE</span>
+            <h1 className="mt-1 text-2xl font-extrabold text-[#0b0d10]">دخول الإدارة فقط</h1>
+            <p className="mt-0.5 text-xs text-zinc-500">
               {isLiveAuth ? 'Firebase Auth RBAC — لا يُسمح بالتسجيل العام.' : 'وضع المعاينة المحلية (RBAC مغلق — بدون تسجيل عام).'}
             </p>
           </div>
-          <div className="rounded-2xl border border-[#8B5CF6]/35 bg-[#8B5CF6]/15 p-3 text-[#A78BFA]">
+          <div className="rounded-2xl border border-slate-200 bg-slate-100 p-3 text-[#0b0d10]">
             <Lock className="h-5 w-5" />
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <label className="mb-1 block text-xs text-zinc-400">Staff Email</label>
+            <label className="mb-1 block text-xs font-semibold text-zinc-700">Staff Email</label>
             <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="oms-input" />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-zinc-400">Password</label>
+            <label className="mb-1 block text-xs font-semibold text-zinc-700">Password</label>
             <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••" className="oms-input" />
           </div>
-          {err && <p className="text-xs text-rose-300">{err}</p>}
-          <button type="submit" className="w-full rounded-xl bg-[#8B5CF6] py-2.5 text-sm font-semibold text-white transition hover:bg-[#7C3AED]">
+          {err && <p className="text-xs font-medium text-[#d92d20]">{err}</p>}
+          <button type="submit" className="w-full rounded-xl bg-[#0b0d10] py-2.5 text-sm font-bold text-white transition hover:bg-zinc-800">
             تسجيل الدخول إلى لوحة التحكم
           </button>
         </form>
 
         {!isLiveAuth && (
-          <div className="space-y-2 border-t border-white/10 pt-4">
-            <span className="flex items-center gap-1.5 text-[11px] text-zinc-400">
-              <Shield className="h-3.5 w-3.5 text-[#8B5CF6]" /> دخول سريع للتجربة (أدوار مصرح لها):
+          <div className="space-y-2 border-t border-slate-200 pt-4">
+            <span className="flex items-center gap-1.5 text-[11px] text-zinc-500">
+              <Shield className="h-3.5 w-3.5 text-[#0b0d10]" /> دخول سريع للتجربة (أدوار مصرح لها):
             </span>
             <div className="grid grid-cols-2 gap-2">
               {(['OWNER', 'ADMIN', 'PRODUCTION', 'SHIPPING'] as UserRole[]).map((role) => (
@@ -57,7 +57,7 @@ export const LoginScreen: React.FC = () => {
                   key={role}
                   type="button"
                   onClick={() => loginDemoRole(role)}
-                  className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 font-mono text-xs text-zinc-200 transition hover:border-[#8B5CF6]/50 hover:bg-[#8B5CF6]/15"
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs font-semibold text-[#0b0d10] transition hover:border-[#0b0d10] hover:bg-slate-100"
                 >
                   {role}
                 </button>
@@ -66,7 +66,7 @@ export const LoginScreen: React.FC = () => {
           </div>
         )}
 
-        <a href="/" className="flex items-center justify-center gap-1.5 text-xs text-zinc-400 hover:text-white">
+        <a href="/" className="flex items-center justify-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-[#0b0d10]">
           <ArrowLeft className="h-3.5 w-3.5" /> العودة إلى المتجر (Storefront)
         </a>
       </div>

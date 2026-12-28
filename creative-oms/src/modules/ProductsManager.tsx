@@ -25,7 +25,7 @@ function resolvePreviewImg(src: string | null | undefined): string {
 }
 
 function totalStock(p: CatalogProduct): number {
-  return (p.stock.S || 0) + (p.stock.M || 0) + (p.stock.L || 0) + (p.stock.XL || 0);
+  return (p.stock.M || 0) + (p.stock.L || 0) + (p.stock.XL || 0) + (p.stock['2XL'] || 0);
 }
 
 /** Compress uploaded image to max 640x640 WebP (or JPEG fallback) so localStorage & exports stay fast. */
@@ -85,10 +85,10 @@ window.CREATIVE_CONFIG = ${JSON.stringify(fullConfig, null, 2)};
 window.CREATIVE_PRODUCTS = ${JSON.stringify(products, null, 2)};
 
 window.CREATIVE_SIZE_CHART = [
-  { size: 'S', chest: '60', length: '65', shoulder: '58', sleeve: '57', range: '55–68 kg' },
-  { size: 'M', chest: '63', length: '68', shoulder: '60', sleeve: '59', range: '68–79 kg' },
-  { size: 'L', chest: '66', length: '71', shoulder: '62', sleeve: '61', range: '79–90 kg' },
-  { size: 'XL', chest: '69', length: '74', shoulder: '64', sleeve: '63', range: '90–108 kg' },
+  { size: 'M', length: '64', width: '60', heightRange: '160–172 cm', weightRange: '55–70 kg' },
+  { size: 'L', length: '66', width: '62', heightRange: '170–180 cm', weightRange: '68–82 kg' },
+  { size: 'XL', length: '68', width: '64', heightRange: '178–188 cm', weightRange: '80–95 kg' },
+  { size: '2XL', length: '70', width: '66', heightRange: '185–200 cm', weightRange: '92–115 kg' },
 ];
 
 window.CREATIVE_REVIEWS = [
@@ -97,20 +97,20 @@ window.CREATIVE_REVIEWS = [
   { name: 'Karim Adel', cityEn: 'New Cairo · Verified Drop Buyer', cityAr: 'التجمع الخامس · مشتري موثّق', item: 'U.S.A. Army Crest', en: 'Been following since 20k on IG — every crewneck drop keeps getting sharper. Instant cop on the next restock.', ar: 'متابعكم من وقت ما كنتوا 20k على إنستجرام — كل دروب بيتطور أكتر عن اللي قبله. مستني الدروب الجاي فوراً.' },
 ];
 
-/* Auto-merge Admin local overrides (instant preview on same browser) */
+/* Auto-merge Admin local overrides (v2 schema: 27 governorates · M–2XL) */
 (function () {
   try {
-    var savedCfg = localStorage.getItem('cr_store_config_v1');
+    var savedCfg = localStorage.getItem('cr_store_config_v2');
     if (savedCfg) {
       var parsedCfg = JSON.parse(savedCfg);
       if (parsedCfg && typeof parsedCfg === 'object') {
         window.CREATIVE_CONFIG = Object.assign({}, window.CREATIVE_CONFIG, parsedCfg);
       }
     }
-    var savedCat = localStorage.getItem('cr_catalog_v1');
+    var savedCat = localStorage.getItem('cr_catalog_v2');
     if (savedCat) {
       var parsedCat = JSON.parse(savedCat);
-      if (Array.isArray(parsedCat) && parsedCat.length > 0) {
+      if (Array.isArray(parsedCat) && parsedCat.length > 0 && parsedCat[0].stock && '2XL' in parsedCat[0].stock) {
         window.CREATIVE_PRODUCTS = parsedCat.filter(function (p) { return p && p.active !== false; });
       }
     }
@@ -217,7 +217,8 @@ export const ProductsManager: React.FC = () => {
       backImg: null,
       descEn: 'Heavyweight washed-black cotton fleece crewneck with boxy drop-shoulder silhouette.',
       descAr: 'كرونيك قطن ثقيل أسود مغسول (420 GSM) بقصّة بوكسي أوفرسايز مريحة.',
-      stock: { S: 5, M: 5, L: 5, XL: 3 },
+      cost: 600,
+      stock: { M: 5, L: 5, XL: 5, '2XL': 3 },
       featured: products.length + 1,
       isNew: true,
       active: true,
@@ -310,7 +311,7 @@ export const ProductsManager: React.FC = () => {
     await saveProduct(copy, true);
   };
 
-  const adjustSizeStock = async (p: CatalogProduct, size: 'S' | 'M' | 'L' | 'XL', val: number) => {
+  const adjustSizeStock = async (p: CatalogProduct, size: 'M' | 'L' | 'XL' | '2XL', val: number) => {
     const nextQty = Math.max(0, Math.round(val));
     const next = { ...p, stock: { ...p.stock, [size]: nextQty } };
     const total = totalStock(next);
@@ -363,14 +364,14 @@ export const ProductsManager: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Header Sync & Sub-tabs */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#111116]/85 p-4 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white/90 p-4 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setTab('catalog')}
             className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
               tab === 'catalog'
-                ? 'border border-[#8B5CF6]/50 bg-[#8B5CF6]/20 text-white'
-                : 'border border-white/8 bg-white/[0.03] text-zinc-400 hover:text-white'
+                ? 'border border-[#0b0d10] bg-[#0b0d10] text-white'
+                : 'border border-slate-200 bg-slate-50 text-zinc-500 hover:text-[#0b0d10]'
             }`}
           >
             <Package className="h-3.5 w-3.5" />
@@ -380,8 +381,8 @@ export const ProductsManager: React.FC = () => {
             onClick={() => setTab('config')}
             className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
               tab === 'config'
-                ? 'border border-[#8B5CF6]/50 bg-[#8B5CF6]/20 text-white'
-                : 'border border-white/8 bg-white/[0.03] text-zinc-400 hover:text-white'
+                ? 'border border-[#0b0d10] bg-[#0b0d10] text-white'
+                : 'border border-slate-200 bg-slate-50 text-zinc-500 hover:text-[#0b0d10]'
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -395,7 +396,7 @@ export const ProductsManager: React.FC = () => {
               downloadFile('products.js', buildExportProductsJs(products, storeConfig), 'text/javascript');
               notify(isAr ? 'تم تحميل products.js — ارفعه مكان القديم على Netlify لتحديث الموقع لكل العملاء!' : 'Downloaded products.js — replace it in hosting to publish globally!');
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/12 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-500/12 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/20"
           >
             <FileCode2 className="h-3.5 w-3.5" />
             {isAr ? 'تحميل products.js للنشر' : 'Export products.js'}
@@ -406,13 +407,13 @@ export const ProductsManager: React.FC = () => {
               downloadFile('creative-catalog-backup.json', JSON.stringify({ products, storeConfig }, null, 2), 'application/json');
               notify(isAr ? 'تم حفظ نسخة احتياطية JSON' : 'Downloaded JSON backup');
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-zinc-200 hover:border-white/25"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100/80 px-3 py-2 text-xs font-medium text-zinc-800 hover:border-white/25"
           >
             <Download className="h-3.5 w-3.5" />
             {isAr ? 'نسخة JSON' : 'JSON'}
           </button>
 
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-zinc-200 hover:border-white/25">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100/80 px-3 py-2 text-xs font-medium text-zinc-800 hover:border-white/25">
             <Upload className="h-3.5 w-3.5" />
             {isAr ? 'استيراد' : 'Import'}
             <input type="file" accept="application/json" hidden onChange={(e) => { handleImportJson(e.target.files?.[0]); e.target.value = ''; }} />
@@ -422,7 +423,7 @@ export const ProductsManager: React.FC = () => {
             href="/"
             target="_blank"
             rel="noopener"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-zinc-200 hover:border-[#8B5CF6]/50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100/80 px-3 py-2 text-xs font-medium text-zinc-800 hover:border-[#0b0d10]/60"
           >
             <ExternalLink className="h-3.5 w-3.5" />
             {isAr ? 'معاينة المتجر' : 'Preview Store'}
@@ -431,7 +432,7 @@ export const ProductsManager: React.FC = () => {
       </div>
 
       {/* Helpful live-sync explanation */}
-      <div className="flex flex-col gap-2 rounded-2xl border border-[#8B5CF6]/25 bg-[#8B5CF6]/10 px-4 py-3 text-xs text-zinc-200 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 rounded-2xl border border-[#0b0d10]/25 bg-slate-900/5 px-4 py-3 text-xs text-zinc-800 sm:flex-row sm:items-center sm:justify-between">
         <span>
           {isAr
             ? '⚡ أي منتج تضيفه أو سعر/مخزون تعدّله بيتحفظ فوراً ويظهر مباشرة في المتجر على نفس الجهاز. ولما تخلص اضغط "تحميل products.js للنشر" وارفعه مكان الملف القديم على Netlify عشان يظهر لكل العملاء!'
@@ -444,14 +445,14 @@ export const ProductsManager: React.FC = () => {
           {/* KPI Strip */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {[
-              { lbl: isAr ? 'إجمالي الموديلات' : 'Total Styles', val: stats.total, cls: 'text-white' },
-              { lbl: isAr ? 'معروضة (Live)' : 'Live Active', val: stats.live, cls: 'text-emerald-300' },
-              { lbl: isAr ? 'مخزون قليل' : 'Low Stock', val: stats.low, cls: 'text-amber-300' },
-              { lbl: isAr ? 'خلصت (Sold Out)' : 'Sold Out', val: stats.out, cls: 'text-rose-300' },
-              { lbl: isAr ? 'إجمالي القطع' : 'Total Units', val: stats.units, cls: 'text-[#C4B5FD]' },
-              { lbl: isAr ? 'قيمة المخزون' : 'Inventory Value', val: fmt(stats.invValue), cls: 'text-white' },
+              { lbl: isAr ? 'إجمالي الموديلات' : 'Total Styles', val: stats.total, cls: 'text-[#0b0d10]' },
+              { lbl: isAr ? 'معروضة (Live)' : 'Live Active', val: stats.live, cls: 'text-emerald-700' },
+              { lbl: isAr ? 'مخزون قليل' : 'Low Stock', val: stats.low, cls: 'text-amber-700' },
+              { lbl: isAr ? 'خلصت (Sold Out)' : 'Sold Out', val: stats.out, cls: 'text-rose-700' },
+              { lbl: isAr ? 'إجمالي القطع' : 'Total Units', val: stats.units, cls: 'text-[#0b0d10]' },
+              { lbl: isAr ? 'قيمة المخزون' : 'Inventory Value', val: fmt(stats.invValue), cls: 'text-[#0b0d10]' },
             ].map((k) => (
-              <div key={k.lbl} className="rounded-2xl border border-white/8 bg-[#111116]/80 p-3.5 backdrop-blur-xl">
+              <div key={k.lbl} className="rounded-2xl border border-slate-200 bg-slate-200/705 p-3.5 backdrop-blur-xl">
                 <div className="text-[10px] font-medium text-zinc-500">{k.lbl}</div>
                 <div className={`mt-1 font-mono text-lg font-bold ${k.cls}`}>{k.val}</div>
               </div>
@@ -459,7 +460,7 @@ export const ProductsManager: React.FC = () => {
           </div>
 
           {/* Search, Filter, Bulk Price & Add Product Toolbar */}
-          <div className="flex flex-col gap-3 rounded-2xl border border-white/8 bg-[#111116]/80 p-3.5 backdrop-blur-xl lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-200/705 p-3.5 backdrop-blur-xl lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-1 flex-wrap items-center gap-2">
               <div className="relative min-w-[200px] flex-1 max-w-xs">
                 <Search className="pointer-events-none absolute top-1/2 start-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
@@ -467,7 +468,7 @@ export const ProductsManager: React.FC = () => {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={isAr ? 'ابحث باسم المنتج أو SKU...' : 'Search name or SKU...'}
-                  className="w-full rounded-xl border border-white/10 bg-[#09090D] py-2 ps-9 pe-3 text-xs text-white placeholder-zinc-500 focus:border-[#8B5CF6]/60 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 ps-9 pe-3 text-xs text-[#0b0d10] placeholder-zinc-500 focus:border-[#0b0d10]/60 focus:outline-none"
                 />
               </div>
 
@@ -486,8 +487,8 @@ export const ProductsManager: React.FC = () => {
                     onClick={() => setFilter(id)}
                     className={`rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition ${
                       filter === id
-                        ? 'bg-[#8B5CF6] text-white'
-                        : 'border border-white/8 bg-white/[0.03] text-zinc-400 hover:text-white'
+                        ? 'bg-[#0b0d10] text-white'
+                        : 'border border-slate-200 bg-slate-50 text-zinc-500 hover:text-[#0b0d10]'
                     }`}
                   >
                     {lbl}
@@ -499,23 +500,23 @@ export const ProductsManager: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => setBulkOpen((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-zinc-200 hover:border-[#8B5CF6]/50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100/80 px-3 py-2 text-xs font-semibold text-zinc-800 hover:border-[#0b0d10]/60"
               >
-                <Tag className="h-3.5 w-3.5 text-[#A78BFA]" />
+                <Tag className="h-3.5 w-3.5 text-[#0b0d10]" />
                 {isAr ? 'تعديل سعر الكل' : 'Bulk Price'}
               </button>
 
               {confirmReset ? (
-                <div className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-xs">
-                  <span className="text-rose-200">{isAr ? 'تأكيد الاسترجاع؟' : 'Reset all?'}</span>
-                  <button onClick={async () => { await resetCatalogToDefault(); setConfirmReset(false); }} className="rounded bg-rose-500 px-2 py-0.5 font-bold text-white">{isAr ? 'نعم' : 'Yes'}</button>
-                  <button onClick={() => setConfirmReset(false)} className="text-zinc-300">{isAr ? 'إلغاء' : 'No'}</button>
+                <div className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-50 px-2.5 py-1.5 text-xs">
+                  <span className="text-rose-800">{isAr ? 'تأكيد الاسترجاع؟' : 'Reset all?'}</span>
+                  <button onClick={async () => { await resetCatalogToDefault(); setConfirmReset(false); }} className="rounded bg-rose-500 px-2 py-0.5 font-bold text-[#0b0d10]">{isAr ? 'نعم' : 'Yes'}</button>
+                  <button onClick={() => setConfirmReset(false)} className="text-zinc-700">{isAr ? 'إلغاء' : 'No'}</button>
                 </div>
               ) : (
                 <button
                   onClick={() => setConfirmReset(true)}
                   title={isAr ? 'استرجاع الكتالوج الأصلي' : 'Reset to default catalog'}
-                  className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-2 text-xs text-zinc-400 hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-zinc-500 hover:text-[#0b0d10]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                 </button>
@@ -523,7 +524,7 @@ export const ProductsManager: React.FC = () => {
 
               <button
                 onClick={openCreateModal}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#8B5CF6] px-4 py-2 text-xs font-bold text-white shadow-lg shadow-[#8B5CF6]/25 transition hover:bg-[#7C3AED]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0b0d10] px-4 py-2 text-xs font-bold text-white shadow-lg shadow-slate-900/15 transition hover:bg-zinc-800"
               >
                 <Plus className="h-4 w-4" />
                 {isAr ? 'إضافة منتج جديد' : 'Add Product'}
@@ -533,26 +534,26 @@ export const ProductsManager: React.FC = () => {
 
           {/* Bulk Price Panel */}
           {bulkOpen && (
-            <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-[#8B5CF6]/35 bg-[#8B5CF6]/10 p-4">
+            <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-[#0b0d10]/40 bg-slate-900/5 p-4">
               <div>
-                <label className="mb-1 block text-[10px] font-semibold text-zinc-300">{isAr ? 'السعر الجديد لكل المنتجات (ج.م)' : 'New Price For All (EGP)'}</label>
+                <label className="mb-1 block text-[10px] font-semibold text-zinc-700">{isAr ? 'السعر الجديد لكل المنتجات (ج.م)' : 'New Price For All (EGP)'}</label>
                 <input
                   type="number"
                   min={1}
                   value={bulkPrice}
                   onChange={(e) => setBulkPrice(e.target.value)}
-                  className="w-36 rounded-xl border border-white/15 bg-[#09090D] px-3 py-2 font-mono text-sm text-white focus:border-[#8B5CF6] focus:outline-none"
+                  className="w-36 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-sm text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[10px] font-semibold text-zinc-300">{isAr ? 'السعر قبل الخصم (اختياري)' : 'Compare-At Price (optional)'}</label>
+                <label className="mb-1 block text-[10px] font-semibold text-zinc-700">{isAr ? 'السعر قبل الخصم (اختياري)' : 'Compare-At Price (optional)'}</label>
                 <input
                   type="number"
                   min={0}
                   value={bulkCompare}
                   onChange={(e) => setBulkCompare(e.target.value)}
                   placeholder="e.g. 1250"
-                  className="w-36 rounded-xl border border-white/15 bg-[#09090D] px-3 py-2 font-mono text-sm text-white placeholder-zinc-600 focus:border-[#8B5CF6] focus:outline-none"
+                  className="w-36 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-sm text-[#0b0d10] placeholder-zinc-600 focus:border-[#0b0d10] focus:outline-none"
                 />
               </div>
               <button
@@ -563,20 +564,20 @@ export const ProductsManager: React.FC = () => {
                   await bulkSetPrice(Math.round(np), cp && cp > np ? Math.round(cp) : null);
                   setBulkOpen(false);
                 }}
-                className="rounded-xl bg-white px-4 py-2 text-xs font-bold text-[#09090D] hover:opacity-90"
+                className="rounded-xl bg-[#0b0d10] px-4 py-2 text-xs font-bold text-white hover:bg-zinc-800"
               >
                 {isAr ? `تطبيق على ${products.length} منتجات` : `Apply to all ${products.length}`}
               </button>
-              <button onClick={() => setBulkOpen(false)} className="px-2 py-2 text-xs text-zinc-400 hover:text-white">{isAr ? 'إلغاء' : 'Cancel'}</button>
+              <button onClick={() => setBulkOpen(false)} className="px-2 py-2 text-xs text-zinc-500 hover:text-[#0b0d10]">{isAr ? 'إلغاء' : 'Cancel'}</button>
             </div>
           )}
 
           {/* Products Table */}
-          <div className="overflow-hidden rounded-2xl border border-white/8 bg-[#111116]/85 backdrop-blur-xl">
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white/90 backdrop-blur-xl">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[900px] border-collapse text-start text-xs">
                 <thead>
-                  <tr className="border-b border-white/8 bg-white/[0.02] text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                  <tr className="border-b border-slate-200 bg-slate-50/70 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                     <th className="px-3 py-3 text-start">{isAr ? 'الترتيب' : 'Order'}</th>
                     <th className="px-3 py-3 text-start">{isAr ? 'المنتج' : 'Product'}</th>
                     <th className="px-3 py-3 text-start">{isAr ? 'السعر (ج.م)' : 'Price (EGP)'}</th>
@@ -593,7 +594,7 @@ export const ProductsManager: React.FC = () => {
                     const isHidden = p.active === false;
 
                     return (
-                      <tr key={p.id} className={`transition hover:bg-white/[0.025] ${isHidden ? 'opacity-55' : ''}`}>
+                      <tr key={p.id} className={`transition hover:bg-slate-50 ${isHidden ? 'opacity-55' : ''}`}>
                         {/* Reorder */}
                         <td className="px-3 py-3">
                           <div className="flex items-center gap-1">
@@ -602,14 +603,14 @@ export const ProductsManager: React.FC = () => {
                               <button
                                 onClick={() => moveProduct(globalIdx, -1)}
                                 disabled={globalIdx <= 0}
-                                className="rounded p-0.5 text-zinc-500 hover:bg-white/10 hover:text-white disabled:opacity-25"
+                                className="rounded p-0.5 text-zinc-500 hover:bg-slate-200/80 hover:text-[#0b0d10] disabled:opacity-25"
                               >
                                 <ArrowUp className="h-3 w-3" />
                               </button>
                               <button
                                 onClick={() => moveProduct(globalIdx, 1)}
                                 disabled={globalIdx === products.length - 1}
-                                className="rounded p-0.5 text-zinc-500 hover:bg-white/10 hover:text-white disabled:opacity-25"
+                                className="rounded p-0.5 text-zinc-500 hover:bg-slate-200/80 hover:text-[#0b0d10] disabled:opacity-25"
                               >
                                 <ArrowDown className="h-3 w-3" />
                               </button>
@@ -620,20 +621,20 @@ export const ProductsManager: React.FC = () => {
                         {/* Image + Meta */}
                         <td className="px-3 py-3">
                           <div className="flex items-center gap-3">
-                            <div className="relative flex h-14 w-12 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#09090D] p-1">
+                            <div className="relative flex h-14 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-1">
                               {p.frontImg ? (
                                 <img src={resolvePreviewImg(p.frontImg)} alt={p.nameEn} className="h-full w-full object-contain" />
                               ) : (
                                 <ImageIcon className="h-5 w-5 text-zinc-600" />
                               )}
                               {p.backImg && (
-                                <span className="absolute -bottom-1 -end-1 rounded bg-[#8B5CF6] px-1 font-mono text-[8px] font-bold text-white">2V</span>
+                                <span className="absolute -bottom-1 -end-1 rounded bg-[#0b0d10] px-1 font-mono text-[8px] font-bold text-white">2V</span>
                               )}
                             </div>
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
-                                <span className="truncate font-semibold text-white">{isAr ? p.nameAr : p.nameEn}</span>
-                                {p.isNew && <span className="rounded-full bg-[#8B5CF6]/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#C4B5FD]">NEW</span>}
+                                <span className="truncate font-semibold text-[#0b0d10]">{isAr ? p.nameAr : p.nameEn}</span>
+                                {p.isNew && <span className="rounded-full bg-slate-900/10 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#0b0d10]">NEW</span>}
                               </div>
                               <div className="mt-0.5 font-mono text-[10px] text-zinc-500">
                                 {p.sku} · {p.gsm} · {p.category.join(', ')}
@@ -650,12 +651,12 @@ export const ProductsManager: React.FC = () => {
                               min={0}
                               value={draftPrice !== undefined ? draftPrice : p.price}
                               onChange={(e) => setPriceDrafts((prev) => ({ ...prev, [p.id]: e.target.value }))}
-                              className="w-20 rounded-lg border border-white/10 bg-[#09090D] px-2 py-1 font-mono text-xs font-semibold text-white focus:border-[#8B5CF6] focus:outline-none"
+                              className="w-20 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-xs font-semibold text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none"
                             />
                             {draftPrice !== undefined && Number(draftPrice) !== p.price && (
                               <button
                                 onClick={() => saveQuickPrice(p)}
-                                className="rounded-lg bg-emerald-500/20 p-1 text-emerald-300 hover:bg-emerald-500/35"
+                                className="rounded-lg bg-emerald-500/20 p-1 text-emerald-700 hover:bg-emerald-500/35"
                                 title={isAr ? 'حفظ السعر' : 'Save price'}
                               >
                                 <Check className="h-3.5 w-3.5" />
@@ -670,7 +671,7 @@ export const ProductsManager: React.FC = () => {
                         {/* Quick Stock Steppers per Size */}
                         <td className="px-3 py-3">
                           <div className="flex items-center gap-1.5">
-                            {(['S', 'M', 'L', 'XL'] as const).map((sz) => (
+                            {(['M', 'L', 'XL', '2XL'] as const).map((sz) => (
                               <div key={sz} className="flex flex-col items-center">
                                 <span className="font-mono text-[9px] text-zinc-500">{sz}</span>
                                 <input
@@ -678,12 +679,12 @@ export const ProductsManager: React.FC = () => {
                                   min={0}
                                   value={p.stock[sz]}
                                   onChange={(e) => adjustSizeStock(p, sz, Number(e.target.value))}
-                                  className={`w-11 rounded-lg border bg-[#09090D] py-0.5 text-center font-mono text-[11px] font-semibold focus:border-[#8B5CF6] focus:outline-none ${
+                                  className={`w-11 rounded-lg border bg-slate-50 py-0.5 text-center font-mono text-[11px] font-semibold focus:border-[#0b0d10] focus:outline-none ${
                                     p.stock[sz] === 0
-                                      ? 'border-rose-500/30 text-rose-400'
+                                      ? 'border-rose-200 text-[#d92d20]'
                                       : p.stock[sz] <= 2
-                                        ? 'border-amber-500/30 text-amber-300'
-                                        : 'border-white/10 text-white'
+                                        ? 'border-amber-200 text-amber-700'
+                                        : 'border-slate-200 text-[#0b0d10]'
                                   }`}
                                 />
                               </div>
@@ -695,19 +696,19 @@ export const ProductsManager: React.FC = () => {
                         {/* Status */}
                         <td className="px-3 py-3">
                           {isHidden ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-zinc-600/40 bg-zinc-700/20 px-2 py-0.5 text-[10px] font-semibold text-zinc-300">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-zinc-600/40 bg-zinc-700/20 px-2 py-0.5 text-[10px] font-semibold text-zinc-700">
                               <EyeOff className="h-3 w-3" /> {isAr ? 'مخفي' : 'Hidden'}
                             </span>
                           ) : total === 0 ? (
-                            <span className="inline-flex items-center rounded-full border border-rose-500/30 bg-rose-500/15 px-2 py-0.5 text-[10px] font-semibold text-rose-300">
+                            <span className="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
                               {isAr ? 'خلصت' : 'SOLD OUT'}
                             </span>
                           ) : total <= 6 ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
                               <AlertTriangle className="h-2.5 w-2.5" /> {isAr ? `${total} متبقي` : `${total} left`}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                            <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                               {isAr ? 'متاح' : 'LIVE'}
                             </span>
                           )}
@@ -719,34 +720,34 @@ export const ProductsManager: React.FC = () => {
                             <button
                               onClick={() => saveProduct({ ...p, active: isHidden }, false)}
                               title={isHidden ? (isAr ? 'إظهار في المتجر' : 'Show on store') : (isAr ? 'إخفاء من المتجر' : 'Hide from store')}
-                              className="rounded-lg border border-white/8 bg-white/[0.03] p-1.5 text-zinc-300 hover:border-white/25 hover:text-white"
+                              className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-zinc-700 hover:border-white/25 hover:text-[#0b0d10]"
                             >
                               {isHidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                             </button>
                             <button
                               onClick={() => duplicateProduct(p)}
                               title={isAr ? 'نسخ المنتج' : 'Duplicate'}
-                              className="rounded-lg border border-white/8 bg-white/[0.03] p-1.5 text-zinc-300 hover:border-white/25 hover:text-white"
+                              className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-zinc-700 hover:border-white/25 hover:text-[#0b0d10]"
                             >
                               <Copy className="h-3.5 w-3.5" />
                             </button>
                             <button
                               onClick={() => openEditModal(p)}
                               title={isAr ? 'تعديل كامل' : 'Edit'}
-                              className="rounded-lg border border-[#8B5CF6]/35 bg-[#8B5CF6]/15 p-1.5 text-[#C4B5FD] hover:bg-[#8B5CF6]/25 hover:text-white"
+                              className="rounded-lg border border-[#0b0d10]/40 bg-slate-900/10 p-1.5 text-[#0b0d10] hover:bg-slate-900/15 hover:text-[#0b0d10]"
                             >
                               <Edit3 className="h-3.5 w-3.5" />
                             </button>
                             {confirmDelId === p.id ? (
-                              <div className="flex items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-500/15 px-1.5 py-0.5">
-                                <button onClick={async () => { await deleteProduct(p.id); setConfirmDelId(null); }} className="text-[10px] font-bold text-rose-200">{isAr ? 'حذف' : 'Del'}</button>
-                                <button onClick={() => setConfirmDelId(null)} className="text-[10px] text-zinc-400">×</button>
+                              <div className="flex items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-50 px-1.5 py-0.5">
+                                <button onClick={async () => { await deleteProduct(p.id); setConfirmDelId(null); }} className="text-[10px] font-bold text-rose-800">{isAr ? 'حذف' : 'Del'}</button>
+                                <button onClick={() => setConfirmDelId(null)} className="text-[10px] text-zinc-500">×</button>
                               </div>
                             ) : (
                               <button
                                 onClick={() => setConfirmDelId(p.id)}
                                 title={isAr ? 'حذف' : 'Delete'}
-                                className="rounded-lg border border-white/8 bg-white/[0.03] p-1.5 text-zinc-400 hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300"
+                                className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-zinc-500 hover:border-rose-500/40 hover:bg-rose-50 hover:text-rose-700"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
@@ -777,106 +778,126 @@ export const ProductsManager: React.FC = () => {
           }}
           className="grid gap-4 lg:grid-cols-2"
         >
-          <div className="space-y-4 rounded-2xl border border-white/8 bg-[#111116]/85 p-5 backdrop-blur-xl">
-            <h3 className="flex items-center gap-2 text-sm font-bold text-white">
-              <Tag className="h-4 w-4 text-[#A78BFA]" />
+          <div className="space-y-4 rounded-2xl border border-slate-200 bg-white/90 p-5 backdrop-blur-xl">
+            <h3 className="flex items-center gap-2 text-sm font-bold text-[#0b0d10]">
+              <Tag className="h-4 w-4 text-[#0b0d10]" />
               {isAr ? 'الدفع والتحويلات والديبوزيت' : 'Payments & Automatic Deposit'}
             </h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-[11px] text-zinc-400">{isAr ? 'رقم واتساب (مع كود مصر 20)' : 'WhatsApp Number (w/ 20)'}</label>
+                <label className="mb-1 block text-[11px] text-zinc-500">{isAr ? 'رقم واتساب (مع كود مصر 20)' : 'WhatsApp Number (w/ 20)'}</label>
                 <input
                   value={cfgDraft.whatsappNumber}
                   onChange={(e) => setCfgDraft({ ...cfgDraft, whatsappNumber: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-[#09090D] px-3 py-2 font-mono text-xs text-white focus:border-[#8B5CF6] focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] text-zinc-400">{isAr ? 'رقم فودافون كاش / انستاباي' : 'VF Cash / InstaPay Phone'}</label>
+                <label className="mb-1 block text-[11px] text-zinc-500">{isAr ? 'رقم فودافون كاش / انستاباي' : 'VF Cash / InstaPay Phone'}</label>
                 <input
                   value={cfgDraft.vodafoneCashNumber}
                   onChange={(e) => setCfgDraft({ ...cfgDraft, vodafoneCashNumber: e.target.value, instapayPhone: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-[#09090D] px-3 py-2 font-mono text-xs text-white focus:border-[#8B5CF6] focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none"
                 />
               </div>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-zinc-400">{isAr ? 'لينك InstaPay الشخصي (ipn.eg/S/...)' : 'Personal InstaPay URL (ipn.eg/S/...)'}</label>
+              <label className="mb-1 block text-[11px] text-zinc-500">{isAr ? 'لينك InstaPay الشخصي (ipn.eg/S/...)' : 'Personal InstaPay URL (ipn.eg/S/...)'}</label>
               <input
                 value={cfgDraft.instapayPayUrl}
                 onChange={(e) => setCfgDraft({ ...cfgDraft, instapayPayUrl: e.target.value })}
-                className="w-full rounded-xl border border-white/10 bg-[#09090D] px-3 py-2 font-mono text-xs text-white focus:border-[#8B5CF6] focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none"
               />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-[11px] text-zinc-400">{isAr ? 'نسبة الديبوزيت التلقائي (%)' : 'Deposit Percent (%)'}</label>
+                <label className="mb-1 block text-[11px] text-zinc-500">{isAr ? 'نسبة الديبوزيت (0 = ملغي)' : 'Deposit Percent (0 = Disabled)'}</label>
                 <input
                   type="number"
                   min={0}
                   max={100}
                   value={Math.round(cfgDraft.depositPercent * 100)}
                   onChange={(e) => setCfgDraft({ ...cfgDraft, depositPercent: Math.max(0, Math.min(100, Number(e.target.value))) / 100 })}
-                  className="w-full rounded-xl border border-white/10 bg-[#09090D] px-3 py-2 font-mono text-xs text-white focus:border-[#8B5CF6] focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] text-zinc-400">{isAr ? 'حد الشحن المجاني (ج.م)' : 'Free Shipping Threshold (EGP)'}</label>
+                <label className="mb-1 block text-[11px] text-zinc-500">{isAr ? 'حد الشحن المجاني (ج.م)' : 'Free Shipping Threshold (EGP)'}</label>
                 <input
                   type="number"
                   min={0}
                   value={cfgDraft.freeShippingThreshold}
                   onChange={(e) => setCfgDraft({ ...cfgDraft, freeShippingThreshold: Number(e.target.value) || 0 })}
-                  className="w-full rounded-xl border border-white/10 bg-[#09090D] px-3 py-2 font-mono text-xs text-white focus:border-[#8B5CF6] focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="border-t border-white/8 pt-4">
-              <h4 className="mb-3 flex items-center gap-2 text-xs font-bold text-white">
-                <Layers className="h-3.5 w-3.5 text-[#A78BFA]" />
-                {isAr ? 'أسعار الباكدجات' : 'Bundle Pack Pricing'}
-              </h4>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-2 rounded-xl border border-white/8 bg-[#09090D]/70 p-3">
-                  <span className="text-[11px] font-semibold text-zinc-300">{isAr ? 'باكدج قطعتين (2-Pack)' : '2-Pack Bundle'}</span>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="block text-[9px] text-zinc-500">{isAr ? 'السعر' : 'Price'}</label>
-                      <input type="number" value={cfgDraft.bundleDeals[2].price} onChange={(e) => setCfgDraft({ ...cfgDraft, bundleDeals: { ...cfgDraft.bundleDeals, 2: { ...cfgDraft.bundleDeals[2], price: Number(e.target.value) || 0 } } })} className="w-full rounded-lg border border-white/10 bg-[#111116] px-2 py-1 font-mono text-xs text-white" />
-                    </div>
-                    <div>
-                      <label className="block text-[9px] text-zinc-500">{isAr ? 'الخصم' : 'Save'}</label>
-                      <input type="number" value={cfgDraft.bundleDeals[2].save} onChange={(e) => setCfgDraft({ ...cfgDraft, bundleDeals: { ...cfgDraft.bundleDeals, 2: { ...cfgDraft.bundleDeals[2], save: Number(e.target.value) || 0 } } })} className="w-full rounded-lg border border-white/10 bg-[#111116] px-2 py-1 font-mono text-xs text-emerald-300" />
-                    </div>
-                  </div>
+            <div className="border-t border-slate-200 pt-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h4 className="flex items-center gap-2 text-xs font-bold text-[#0b0d10]">
+                  <Layers className="h-3.5 w-3.5 text-[#0b0d10]" />
+                  {isAr ? 'أسعار الباكدجات وحاسبة الأرباح' : 'Bundle Pack Pricing & Profit Calculator'}
+                </h4>
+                <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
+                  <span>{isAr ? 'تكلفة القطعة:' : 'Unit Cost:'}</span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={cfgDraft.costPerUnit ?? 600}
+                    onChange={(e) => setCfgDraft({ ...cfgDraft, costPerUnit: Math.max(0, Number(e.target.value) || 0) })}
+                    className="w-20 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-end font-mono text-xs text-amber-800"
+                  />
                 </div>
-                <div className="space-y-2 rounded-xl border border-white/8 bg-[#09090D]/70 p-3">
-                  <span className="text-[11px] font-semibold text-zinc-300">{isAr ? 'باكدج 3 قطع (3-Pack)' : '3-Pack Bundle'}</span>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="block text-[9px] text-zinc-500">{isAr ? 'السعر' : 'Price'}</label>
-                      <input type="number" value={cfgDraft.bundleDeals[3].price} onChange={(e) => setCfgDraft({ ...cfgDraft, bundleDeals: { ...cfgDraft.bundleDeals, 3: { ...cfgDraft.bundleDeals[3], price: Number(e.target.value) || 0 } } })} className="w-full rounded-lg border border-white/10 bg-[#111116] px-2 py-1 font-mono text-xs text-white" />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {([2, 3, 4] as const).map((tierN) => {
+                  const tier = cfgDraft.bundleDeals[tierN] || { price: tierN === 4 ? 3200 : tierN === 3 ? 2500 : 1750, save: tierN === 4 ? 600 : tierN === 3 ? 350 : 150 };
+                  const profit = tier.price - tierN * (cfgDraft.costPerUnit ?? 600);
+                  return (
+                    <div key={tierN} className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold text-zinc-800">{tierN}-Pack</span>
+                        <span className={`font-mono text-[10px] font-bold ${profit >= 0 ? 'text-emerald-700' : 'text-[#d92d20]'}`}>
+                          {isAr ? `ربح: LE ${profit}` : `Profit: LE ${profit}`}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="block text-[9px] text-zinc-500">{isAr ? 'السعر' : 'Price'}</label>
+                          <input
+                            type="number"
+                            value={tier.price}
+                            onChange={(e) => setCfgDraft({ ...cfgDraft, bundleDeals: { ...cfgDraft.bundleDeals, [tierN]: { ...tier, price: Number(e.target.value) || 0 } } })}
+                            className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 font-mono text-xs text-[#0b0d10]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[9px] text-zinc-500">{isAr ? 'الخصم' : 'Save'}</label>
+                          <input
+                            type="number"
+                            value={tier.save}
+                            onChange={(e) => setCfgDraft({ ...cfgDraft, bundleDeals: { ...cfgDraft.bundleDeals, [tierN]: { ...tier, save: Number(e.target.value) || 0 } } })}
+                            className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 font-mono text-xs text-emerald-700"
+                          />
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <label className="block text-[9px] text-zinc-500">{isAr ? 'الخصم' : 'Save'}</label>
-                      <input type="number" value={cfgDraft.bundleDeals[3].save} onChange={(e) => setCfgDraft({ ...cfgDraft, bundleDeals: { ...cfgDraft.bundleDeals, 3: { ...cfgDraft.bundleDeals[3], save: Number(e.target.value) || 0 } } })} className="w-full rounded-lg border border-white/10 bg-[#111116] px-2 py-1 font-mono text-xs text-emerald-300" />
-                    </div>
-                  </div>
-                </div>
+                  );
+                })}
               </div>
             </div>
           </div>
 
           {/* Governorates Shipping Fees */}
-          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-white/8 bg-[#111116]/85 p-5 backdrop-blur-xl">
+          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white/90 p-5 backdrop-blur-xl">
             <div className="space-y-3">
-              <h3 className="text-sm font-bold text-white">{isAr ? 'أسعار الشحن حسب المحافظة (ج.م)' : 'Shipping Fees By Governorate (EGP)'}</h3>
+              <h3 className="text-sm font-bold text-[#0b0d10]">{isAr ? 'أسعار الشحن حسب المحافظة (ج.م)' : 'Shipping Fees By Governorate (EGP)'}</h3>
               <div className="space-y-2">
                 {cfgDraft.governorates.map((g, i) => (
-                  <div key={g.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/6 bg-[#09090D]/70 px-3 py-2">
+                  <div key={g.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2">
                     <div>
-                      <div className="text-xs font-medium text-white">{isAr ? g.nameAr : g.nameEn}</div>
+                      <div className="text-xs font-medium text-[#0b0d10]">{isAr ? g.nameAr : g.nameEn}</div>
                       <div className="font-mono text-[10px] text-zinc-500">{isAr ? g.nameEn : g.nameAr}</div>
                     </div>
                     <input
@@ -887,7 +908,7 @@ export const ProductsManager: React.FC = () => {
                         const next = cfgDraft.governorates.map((item, idx) => idx === i ? { ...item, fee: Math.max(0, Number(e.target.value) || 0) } : item);
                         setCfgDraft({ ...cfgDraft, governorates: next });
                       }}
-                      className="w-24 rounded-lg border border-white/10 bg-[#111116] px-2.5 py-1.5 text-end font-mono text-xs font-bold text-white focus:border-[#8B5CF6] focus:outline-none"
+                      className="w-24 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-end font-mono text-xs font-bold text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none"
                     />
                   </div>
                 ))}
@@ -896,7 +917,7 @@ export const ProductsManager: React.FC = () => {
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-[#8B5CF6] py-3 text-xs font-bold text-white shadow-lg shadow-[#8B5CF6]/25 transition hover:bg-[#7C3AED]"
+              className="w-full rounded-xl bg-[#0b0d10] py-3 text-xs font-bold text-white shadow-lg shadow-slate-900/15 transition hover:bg-zinc-800"
             >
               {isAr ? 'حفظ إعدادات المتجر والأسعار والشحن ✓' : 'Save Store & Shipping Settings'}
             </button>
@@ -906,16 +927,16 @@ export const ProductsManager: React.FC = () => {
 
       {/* ---------- ADD / EDIT PRODUCT MODAL ---------- */}
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm sm:p-5">
-          <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#111116] shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/8 px-5 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-3 backdrop-blur-sm sm:p-5">
+          <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
               <div>
-                <h3 className="text-sm font-bold text-white">
+                <h3 className="text-sm font-bold text-[#0b0d10]">
                   {isNewModal ? (isAr ? 'إضافة منتج جديد للمتجر' : 'Add New Product') : (isAr ? `تعديل: ${editing.nameAr}` : `Edit: ${editing.nameEn}`)}
                 </h3>
                 <span className="font-mono text-[10px] text-zinc-500">{editing.sku} · {isAr ? 'يتزامن فوراً مع الواجهة' : 'Syncs instantly with storefront'}</span>
               </div>
-              <button onClick={() => setEditing(null)} className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white">
+              <button onClick={() => setEditing(null)} className="rounded-lg p-1.5 text-zinc-500 hover:bg-slate-200/80 hover:text-[#0b0d10]">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -924,19 +945,19 @@ export const ProductsManager: React.FC = () => {
               {/* Image Uploads (Front + Back with Auto-Compression) */}
               <div className="grid gap-4 sm:grid-cols-2">
                 {/* Front Image */}
-                <div className="space-y-2 rounded-2xl border border-white/10 bg-[#09090D]/80 p-3.5">
+                <div className="space-y-2 rounded-2xl border border-slate-200 bg-slate-200/705 p-3.5">
                   <div className="flex items-center justify-between">
-                    <strong className="text-white">{isAr ? 'الصورة الأمامية *' : 'Front Image *'}</strong>
-                    {frontKb && <span className="font-mono text-[10px] text-emerald-300">{frontKb} KB ✓</span>}
+                    <strong className="text-[#0b0d10]">{isAr ? 'الصورة الأمامية *' : 'Front Image *'}</strong>
+                    {frontKb && <span className="font-mono text-[10px] text-emerald-700">{frontKb} KB ✓</span>}
                   </div>
-                  <div className="flex h-36 items-center justify-center rounded-xl border border-dashed border-white/15 bg-[#111116]">
+                  <div className="flex h-36 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white">
                     {editing.frontImg ? (
                       <img src={resolvePreviewImg(editing.frontImg)} alt="Front preview" className="h-full w-full object-contain p-2" />
                     ) : (
                       <span className="text-[11px] text-zinc-500">{uploading === 'front' ? (isAr ? 'جاري الضغط...' : 'Compressing...') : (isAr ? 'لا توجد صورة' : 'No image yet')}</span>
                     )}
                   </div>
-                  <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#8B5CF6]/40 bg-[#8B5CF6]/15 py-2 font-semibold text-[#C4B5FD] hover:bg-[#8B5CF6]/25">
+                  <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#0b0d10]/50 bg-slate-900/10 py-2 font-semibold text-[#0b0d10] hover:bg-slate-900/15">
                     <Upload className="h-3.5 w-3.5" />
                     {isAr ? 'رفع صورة من جهازك' : 'Upload From Device'}
                     <input type="file" accept="image/*" hidden onChange={(e) => { handleImageUpload('front', e.target.files?.[0]); e.target.value = ''; }} />
@@ -945,29 +966,29 @@ export const ProductsManager: React.FC = () => {
                     value={editing.frontImg.startsWith('data:') ? '' : editing.frontImg}
                     onChange={(e) => setEditing({ ...editing, frontImg: e.target.value })}
                     placeholder={editing.frontImg.startsWith('data:') ? (isAr ? 'صورة مرفوعة ومضغوطة ✓' : 'Uploaded image ready ✓') : (isAr ? 'أو الصق رابط الصورة https://...' : 'Or paste image URL / path...')}
-                    className="w-full rounded-lg border border-white/10 bg-[#111116] px-2.5 py-1.5 font-mono text-[11px] text-white placeholder-zinc-500 focus:border-[#8B5CF6] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-[11px] text-[#0b0d10] placeholder-zinc-500 focus:border-[#0b0d10] focus:outline-none"
                   />
                 </div>
 
                 {/* Back Image */}
-                <div className="space-y-2 rounded-2xl border border-white/10 bg-[#09090D]/80 p-3.5">
+                <div className="space-y-2 rounded-2xl border border-slate-200 bg-slate-200/705 p-3.5">
                   <div className="flex items-center justify-between">
-                    <strong className="text-white">{isAr ? 'الصورة الخلفية (اختياري)' : 'Back Image (Optional)'}</strong>
+                    <strong className="text-[#0b0d10]">{isAr ? 'الصورة الخلفية (اختياري)' : 'Back Image (Optional)'}</strong>
                     <div className="flex items-center gap-2">
-                      {backKb && <span className="font-mono text-[10px] text-emerald-300">{backKb} KB ✓</span>}
+                      {backKb && <span className="font-mono text-[10px] text-emerald-700">{backKb} KB ✓</span>}
                       {editing.backImg && (
-                        <button type="button" onClick={() => { setEditing({ ...editing, backImg: null }); setBackKb(null); }} className="text-[10px] text-rose-400 hover:underline">{isAr ? 'حذف' : 'Remove'}</button>
+                        <button type="button" onClick={() => { setEditing({ ...editing, backImg: null }); setBackKb(null); }} className="text-[10px] text-[#d92d20] hover:underline">{isAr ? 'حذف' : 'Remove'}</button>
                       )}
                     </div>
                   </div>
-                  <div className="flex h-36 items-center justify-center rounded-xl border border-dashed border-white/15 bg-[#111116]">
+                  <div className="flex h-36 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white">
                     {editing.backImg ? (
                       <img src={resolvePreviewImg(editing.backImg)} alt="Back preview" className="h-full w-full object-contain p-2" />
                     ) : (
                       <span className="text-[11px] text-zinc-500">{uploading === 'back' ? (isAr ? 'جاري الضغط...' : 'Compressing...') : (isAr ? 'اختياري لتبديل أمام/خلف' : 'Optional for 2-view hover')}</span>
                     )}
                   </div>
-                  <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] py-2 font-semibold text-zinc-200 hover:bg-white/[0.08]">
+                  <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-100/80 py-2 font-semibold text-zinc-800 hover:bg-slate-200">
                     <Upload className="h-3.5 w-3.5" />
                     {isAr ? 'رفع صورة الظهر' : 'Upload Back Image'}
                     <input type="file" accept="image/*" hidden onChange={(e) => { handleImageUpload('back', e.target.files?.[0]); e.target.value = ''; }} />
@@ -976,7 +997,7 @@ export const ProductsManager: React.FC = () => {
                     value={editing.backImg && !editing.backImg.startsWith('data:') ? editing.backImg : ''}
                     onChange={(e) => setEditing({ ...editing, backImg: e.target.value || null })}
                     placeholder={editing.backImg?.startsWith('data:') ? (isAr ? 'صورة مرفوعة ومضغوطة ✓' : 'Uploaded image ready ✓') : (isAr ? 'أو رابط صورة الظهر...' : 'Or back image URL / path...')}
-                    className="w-full rounded-lg border border-white/10 bg-[#111116] px-2.5 py-1.5 font-mono text-[11px] text-white placeholder-zinc-500 focus:border-[#8B5CF6] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-[11px] text-[#0b0d10] placeholder-zinc-500 focus:border-[#0b0d10] focus:outline-none"
                   />
                 </div>
               </div>
@@ -984,48 +1005,48 @@ export const ProductsManager: React.FC = () => {
               {/* Names & SKU */}
               <div className="grid gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block text-[11px] text-zinc-400">{isAr ? 'الاسم بالإنجليزي *' : 'Name (English) *'}</label>
-                  <input required value={editing.nameEn} onChange={(e) => setEditing({ ...editing, nameEn: e.target.value })} placeholder="Shadow Chrome Crewneck" className="w-full rounded-xl border border-white/10 bg-[#09090D] px-3 py-2 text-white focus:border-[#8B5CF6] focus:outline-none" />
+                  <label className="mb-1 block text-[11px] text-zinc-500">{isAr ? 'الاسم بالإنجليزي *' : 'Name (English) *'}</label>
+                  <input required value={editing.nameEn} onChange={(e) => setEditing({ ...editing, nameEn: e.target.value })} placeholder="Shadow Chrome Crewneck" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] text-zinc-400">{isAr ? 'الاسم بالعربي *' : 'Name (Arabic) *'}</label>
-                  <input required value={editing.nameAr} onChange={(e) => setEditing({ ...editing, nameAr: e.target.value })} placeholder="كرونيك Shadow Chrome" className="w-full rounded-xl border border-white/10 bg-[#09090D] px-3 py-2 text-white focus:border-[#8B5CF6] focus:outline-none" />
+                  <label className="mb-1 block text-[11px] text-zinc-500">{isAr ? 'الاسم بالعربي *' : 'Name (Arabic) *'}</label>
+                  <input required value={editing.nameAr} onChange={(e) => setEditing({ ...editing, nameAr: e.target.value })} placeholder="كرونيك Shadow Chrome" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] text-zinc-400">SKU *</label>
-                  <input required value={editing.sku} onChange={(e) => setEditing({ ...editing, sku: e.target.value })} className="w-full rounded-xl border border-white/10 bg-[#09090D] px-3 py-2 font-mono uppercase text-white focus:border-[#8B5CF6] focus:outline-none" />
+                  <label className="mb-1 block text-[11px] text-zinc-500">SKU *</label>
+                  <input required value={editing.sku} onChange={(e) => setEditing({ ...editing, sku: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono uppercase text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none" />
                 </div>
               </div>
 
               {/* Price, Compare-At, GSM */}
               <div className="grid gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block text-[11px] text-zinc-400">{isAr ? 'السعر (ج.م) *' : 'Price (EGP) *'}</label>
-                  <input type="number" min={1} required value={editing.price} onChange={(e) => setEditing({ ...editing, price: Number(e.target.value) })} className="w-full rounded-xl border border-white/10 bg-[#09090D] px-3 py-2 font-mono font-bold text-white focus:border-[#8B5CF6] focus:outline-none" />
+                  <label className="mb-1 block text-[11px] text-zinc-500">{isAr ? 'السعر (ج.م) *' : 'Price (EGP) *'}</label>
+                  <input type="number" min={1} required value={editing.price} onChange={(e) => setEditing({ ...editing, price: Number(e.target.value) })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono font-bold text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] text-zinc-400">{isAr ? 'السعر قبل الخصم (اختياري)' : 'Compare-At Price (Optional)'}</label>
-                  <input type="number" min={0} value={editing.compareAt ?? ''} onChange={(e) => setEditing({ ...editing, compareAt: e.target.value ? Number(e.target.value) : null })} placeholder="1250" className="w-full rounded-xl border border-white/10 bg-[#09090D] px-3 py-2 font-mono text-pink-300 placeholder-zinc-600 focus:border-[#8B5CF6] focus:outline-none" />
+                  <label className="mb-1 block text-[11px] text-zinc-500">{isAr ? 'السعر قبل الخصم (اختياري)' : 'Compare-At Price (Optional)'}</label>
+                  <input type="number" min={0} value={editing.compareAt ?? ''} onChange={(e) => setEditing({ ...editing, compareAt: e.target.value ? Number(e.target.value) : null })} placeholder="1250" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-pink-300 placeholder-zinc-600 focus:border-[#0b0d10] focus:outline-none" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] text-zinc-400">{isAr ? 'وزن القماش (GSM)' : 'Fabric Weight (GSM)'}</label>
-                  <input value={editing.gsm} onChange={(e) => setEditing({ ...editing, gsm: e.target.value })} className="w-full rounded-xl border border-white/10 bg-[#09090D] px-3 py-2 font-mono text-white focus:border-[#8B5CF6] focus:outline-none" />
+                  <label className="mb-1 block text-[11px] text-zinc-500">{isAr ? 'وزن القماش (GSM)' : 'Fabric Weight (GSM)'}</label>
+                  <input value={editing.gsm} onChange={(e) => setEditing({ ...editing, gsm: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none" />
                 </div>
               </div>
 
               {/* Stock Per Size */}
               <div>
-                <label className="mb-1.5 block text-[11px] text-zinc-400">{isAr ? 'المخزون المتاح لكل مقاس' : 'Stock Quantity By Size'}</label>
+                <label className="mb-1.5 block text-[11px] text-zinc-500">{isAr ? 'المخزون المتاح لكل مقاس' : 'Stock Quantity By Size'}</label>
                 <div className="grid grid-cols-4 gap-2.5">
-                  {(['S', 'M', 'L', 'XL'] as const).map((sz) => (
-                    <div key={sz} className="rounded-xl border border-white/10 bg-[#09090D] p-2.5 text-center">
-                      <span className="mb-1 block font-mono text-[10px] font-bold text-zinc-400">{sz}</span>
+                  {(['M', 'L', 'XL', '2XL'] as const).map((sz) => (
+                    <div key={sz} className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
+                      <span className="mb-1 block font-mono text-[10px] font-bold text-zinc-500">{sz}</span>
                       <input
                         type="number"
                         min={0}
                         value={editing.stock[sz]}
                         onChange={(e) => setEditing({ ...editing, stock: { ...editing.stock, [sz]: Math.max(0, Number(e.target.value) || 0) } })}
-                        className="w-full rounded-lg border border-white/10 bg-[#111116] py-1 text-center font-mono text-sm font-bold text-white focus:border-[#8B5CF6] focus:outline-none"
+                        className="w-full rounded-lg border border-slate-200 bg-white py-1 text-center font-mono text-sm font-bold text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none"
                       />
                     </div>
                   ))}
@@ -1035,7 +1056,7 @@ export const ProductsManager: React.FC = () => {
               {/* Categories & Flags */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-[11px] text-zinc-400">{isAr ? 'التصنيفات' : 'Categories'}</label>
+                  <label className="mb-1.5 block text-[11px] text-zinc-500">{isAr ? 'التصنيفات' : 'Categories'}</label>
                   <div className="flex flex-wrap gap-1.5">
                     {ALL_CATEGORIES.map((c) => {
                       const on = editing.category.includes(c.id);
@@ -1045,7 +1066,7 @@ export const ProductsManager: React.FC = () => {
                           type="button"
                           onClick={() => toggleCategory(c.id)}
                           className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
-                            on ? 'bg-[#8B5CF6] text-white' : 'border border-white/12 bg-white/[0.03] text-zinc-400 hover:text-white'
+                            on ? 'bg-[#0b0d10] text-white' : 'border border-slate-200 bg-slate-50 text-zinc-500 hover:text-[#0b0d10]'
                           }`}
                         >
                           {isAr ? c.ar : c.en}
@@ -1055,11 +1076,11 @@ export const ProductsManager: React.FC = () => {
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-4 pt-4">
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-zinc-200">
-                    <input type="checkbox" checked={editing.isNew} onChange={(e) => setEditing({ ...editing, isNew: e.target.checked })} className="h-4 w-4 accent-[#8B5CF6]" />
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-zinc-800">
+                    <input type="checkbox" checked={editing.isNew} onChange={(e) => setEditing({ ...editing, isNew: e.target.checked })} className="h-4 w-4 accent-[#0b0d10]" />
                     {isAr ? 'يظهر في "وصل حديثاً" (NEW IN)' : 'Mark as NEW IN'}
                   </label>
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-zinc-200">
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-zinc-800">
                     <input type="checkbox" checked={editing.active !== false} onChange={(e) => setEditing({ ...editing, active: e.target.checked })} className="h-4 w-4 accent-emerald-500" />
                     {isAr ? 'ظاهر في المتجر للعملاء' : 'Visible on Storefront'}
                   </label>
@@ -1069,16 +1090,16 @@ export const ProductsManager: React.FC = () => {
               {/* Badge & Print Spec */}
               <div className="grid gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block text-[11px] text-zinc-400">{isAr ? 'شارة المنتج (EN)' : 'Badge (EN)'}</label>
-                  <input value={editing.badgeEn} onChange={(e) => setEditing({ ...editing, badgeEn: e.target.value })} placeholder="LIMITED DROP" className="w-full rounded-xl border border-white/10 bg-[#09090D] px-3 py-2 text-white focus:border-[#8B5CF6] focus:outline-none" />
+                  <label className="mb-1 block text-[11px] text-zinc-500">{isAr ? 'شارة المنتج (EN)' : 'Badge (EN)'}</label>
+                  <input value={editing.badgeEn} onChange={(e) => setEditing({ ...editing, badgeEn: e.target.value })} placeholder="LIMITED DROP" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] text-zinc-400">{isAr ? 'شارة المنتج (AR)' : 'Badge (AR)'}</label>
-                  <input value={editing.badgeAr} onChange={(e) => setEditing({ ...editing, badgeAr: e.target.value })} placeholder="إصدار محدود" className="w-full rounded-xl border border-white/10 bg-[#09090D] px-3 py-2 text-white focus:border-[#8B5CF6] focus:outline-none" />
+                  <label className="mb-1 block text-[11px] text-zinc-500">{isAr ? 'شارة المنتج (AR)' : 'Badge (AR)'}</label>
+                  <input value={editing.badgeAr} onChange={(e) => setEditing({ ...editing, badgeAr: e.target.value })} placeholder="إصدار محدود" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] text-zinc-400">{isAr ? 'لون الشارة' : 'Badge Style'}</label>
-                  <select value={editing.badgeType} onChange={(e) => setEditing({ ...editing, badgeType: e.target.value as CatalogProduct['badgeType'] })} className="w-full rounded-xl border border-white/10 bg-[#09090D] px-3 py-2 text-white focus:border-[#8B5CF6] focus:outline-none">
+                  <label className="mb-1 block text-[11px] text-zinc-500">{isAr ? 'لون الشارة' : 'Badge Style'}</label>
+                  <select value={editing.badgeType} onChange={(e) => setEditing({ ...editing, badgeType: e.target.value as CatalogProduct['badgeType'] })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none">
                     <option value="default">{isAr ? 'أخضر / عادي' : 'Default (Green)'}</option>
                     <option value="warn">{isAr ? 'كهرماني / كمية قليلة' : 'Warning (Amber)'}</option>
                     <option value="out">{isAr ? 'رمادي / خلصت' : 'Sold Out'}</option>
@@ -1088,31 +1109,31 @@ export const ProductsManager: React.FC = () => {
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-[11px] text-zinc-400">{isAr ? 'مواصفات الطباعة (EN)' : 'Print Spec (EN)'}</label>
-                  <input value={editing.printEn} onChange={(e) => setEditing({ ...editing, printEn: e.target.value })} className="w-full rounded-xl border border-white/10 bg-[#09090D] px-3 py-2 text-white focus:border-[#8B5CF6] focus:outline-none" />
+                  <label className="mb-1 block text-[11px] text-zinc-500">{isAr ? 'مواصفات الطباعة (EN)' : 'Print Spec (EN)'}</label>
+                  <input value={editing.printEn} onChange={(e) => setEditing({ ...editing, printEn: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] text-zinc-400">{isAr ? 'مواصفات الطباعة (AR)' : 'Print Spec (AR)'}</label>
-                  <input value={editing.printAr} onChange={(e) => setEditing({ ...editing, printAr: e.target.value })} className="w-full rounded-xl border border-white/10 bg-[#09090D] px-3 py-2 text-white focus:border-[#8B5CF6] focus:outline-none" />
+                  <label className="mb-1 block text-[11px] text-zinc-500">{isAr ? 'مواصفات الطباعة (AR)' : 'Print Spec (AR)'}</label>
+                  <input value={editing.printAr} onChange={(e) => setEditing({ ...editing, printAr: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none" />
                 </div>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-[11px] text-zinc-400">{isAr ? 'الوصف (EN)' : 'Description (EN)'}</label>
-                  <textarea rows={2} value={editing.descEn} onChange={(e) => setEditing({ ...editing, descEn: e.target.value })} className="w-full rounded-xl border border-white/10 bg-[#09090D] px-3 py-2 text-white focus:border-[#8B5CF6] focus:outline-none" />
+                  <label className="mb-1 block text-[11px] text-zinc-500">{isAr ? 'الوصف (EN)' : 'Description (EN)'}</label>
+                  <textarea rows={2} value={editing.descEn} onChange={(e) => setEditing({ ...editing, descEn: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] text-zinc-400">{isAr ? 'الوصف (AR)' : 'Description (AR)'}</label>
-                  <textarea rows={2} value={editing.descAr} onChange={(e) => setEditing({ ...editing, descAr: e.target.value })} className="w-full rounded-xl border border-white/10 bg-[#09090D] px-3 py-2 text-white focus:border-[#8B5CF6] focus:outline-none" />
+                  <label className="mb-1 block text-[11px] text-zinc-500">{isAr ? 'الوصف (AR)' : 'Description (AR)'}</label>
+                  <textarea rows={2} value={editing.descAr} onChange={(e) => setEditing({ ...editing, descAr: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[#0b0d10] focus:border-[#0b0d10] focus:outline-none" />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 border-t border-white/8 pt-4">
-                <button type="button" onClick={() => setEditing(null)} className="rounded-xl border border-white/12 px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white">
+              <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
+                <button type="button" onClick={() => setEditing(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-medium text-zinc-700 hover:text-[#0b0d10]">
                   {isAr ? 'إلغاء' : 'Cancel'}
                 </button>
-                <button type="submit" className="rounded-xl bg-[#8B5CF6] px-6 py-2 text-xs font-bold text-white shadow-lg shadow-[#8B5CF6]/25 hover:bg-[#7C3AED]">
+                <button type="submit" className="rounded-xl bg-[#0b0d10] px-6 py-2 text-xs font-bold text-white shadow-lg shadow-slate-900/15 hover:bg-zinc-800">
                   {isNewModal ? (isAr ? 'إضافة ونشر في المتجر ✓' : 'Create & Sync Product') : (isAr ? 'حفظ التعديلات ✓' : 'Save Changes')}
                 </button>
               </div>

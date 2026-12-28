@@ -5,21 +5,35 @@ export const DEFAULT_STORE_CONFIG: StorefrontConfig = {
   "instapayPhone": "01027078745",
   "instapayPayUrl": "https://ipn.eg/",
   "vodafoneCashNumber": "01027078745",
-  "depositPercent": 0.25,
-  "freeShippingThreshold": 1800,
+  "depositPercent": 0,
+  "costPerUnit": 600,
+  "retailPrice": 950,
+  "freeShippingThreshold": 2400,
   "defaultShippingFee": 85,
   "bundleDeals": {
     "2": {
       "price": 1750,
       "save": 150,
-      "labelEn": "2 Crewnecks Pack",
+      "perItem": 875,
+      "freeShip": false,
+      "labelEn": "DUO PACK · 2 CREWNECKS",
       "labelAr": "باكدج 2 كرونيك"
     },
     "3": {
       "price": 2500,
       "save": 350,
-      "labelEn": "3 Crewnecks Pack",
+      "perItem": 833,
+      "freeShip": true,
+      "labelEn": "TRIO BOX · 3 CREWNECKS",
       "labelAr": "باكدج 3 كرونيك + شحن مجاني"
+    },
+    "4": {
+      "price": 3200,
+      "save": 600,
+      "perItem": 800,
+      "freeShip": true,
+      "labelEn": "SQUAD PACK · 4 CREWNECKS",
+      "labelAr": "باكدج 4 كرونيك + شحن مجاني"
     }
   },
   "governorates": [
@@ -27,13 +41,19 @@ export const DEFAULT_STORE_CONFIG: StorefrontConfig = {
       "id": "cairo",
       "nameEn": "Cairo",
       "nameAr": "القاهرة",
-      "fee": 75
+      "fee": 70
     },
     {
       "id": "giza",
       "nameEn": "Giza",
       "nameAr": "الجيزة",
-      "fee": 75
+      "fee": 70
+    },
+    {
+      "id": "qalyubia",
+      "nameEn": "Qalyubia",
+      "nameAr": "القليوبية",
+      "fee": 80
     },
     {
       "id": "alex",
@@ -42,28 +62,142 @@ export const DEFAULT_STORE_CONFIG: StorefrontConfig = {
       "fee": 85
     },
     {
-      "id": "delta",
-      "nameEn": "Delta Governorates",
-      "nameAr": "محافظات الدلتا",
+      "id": "dakahlia",
+      "nameEn": "Dakahlia (Mansoura)",
+      "nameAr": "الدقهلية",
+      "fee": 90
+    },
+    {
+      "id": "sharqia",
+      "nameEn": "Sharqia (Zagazig)",
+      "nameAr": "الشرقية",
+      "fee": 90
+    },
+    {
+      "id": "gharbia",
+      "nameEn": "Gharbia (Tanta)",
+      "nameAr": "الغربية",
+      "fee": 90
+    },
+    {
+      "id": "menoufia",
+      "nameEn": "Menoufia",
+      "nameAr": "المنوفية",
+      "fee": 90
+    },
+    {
+      "id": "beheira",
+      "nameEn": "Beheira (Damanhour)",
+      "nameAr": "البحيرة",
       "fee": 95
     },
     {
-      "id": "canal",
-      "nameEn": "Canal Cities (Ismailia / Suez / Port Said)",
-      "nameAr": "مدن القناة",
+      "id": "kafrelsheikh",
+      "nameEn": "Kafr El Sheikh",
+      "nameAr": "كفر الشيخ",
       "fee": 95
     },
     {
-      "id": "upper",
-      "nameEn": "Upper Egypt",
-      "nameAr": "الصعيد",
-      "fee": 115
+      "id": "damietta",
+      "nameEn": "Damietta",
+      "nameAr": "دمياط",
+      "fee": 95
+    },
+    {
+      "id": "portsaid",
+      "nameEn": "Port Said",
+      "nameAr": "بورسعيد",
+      "fee": 95
+    },
+    {
+      "id": "ismailia",
+      "nameEn": "Ismailia",
+      "nameAr": "الإسماعيلية",
+      "fee": 95
+    },
+    {
+      "id": "suez",
+      "nameEn": "Suez",
+      "nameAr": "السويس",
+      "fee": 95
+    },
+    {
+      "id": "fayoum",
+      "nameEn": "Fayoum",
+      "nameAr": "الفيوم",
+      "fee": 100
+    },
+    {
+      "id": "benisuef",
+      "nameEn": "Beni Suef",
+      "nameAr": "بني سويف",
+      "fee": 100
+    },
+    {
+      "id": "minya",
+      "nameEn": "Minya",
+      "nameAr": "المنيا",
+      "fee": 110
+    },
+    {
+      "id": "asyut",
+      "nameEn": "Asyut",
+      "nameAr": "أسيوط",
+      "fee": 110
+    },
+    {
+      "id": "sohag",
+      "nameEn": "Sohag",
+      "nameAr": "سوهاج",
+      "fee": 110
+    },
+    {
+      "id": "qena",
+      "nameEn": "Qena",
+      "nameAr": "قنا",
+      "fee": 120
+    },
+    {
+      "id": "luxor",
+      "nameEn": "Luxor",
+      "nameAr": "الأقصر",
+      "fee": 120
+    },
+    {
+      "id": "aswan",
+      "nameEn": "Aswan",
+      "nameAr": "أسوان",
+      "fee": 120
     },
     {
       "id": "redsea",
-      "nameEn": "Red Sea / Sinai",
-      "nameAr": "البحر الأحمر / سيناء",
-      "fee": 120
+      "nameEn": "Red Sea (Hurghada)",
+      "nameAr": "البحر الأحمر",
+      "fee": 125
+    },
+    {
+      "id": "matrouh",
+      "nameEn": "Matrouh",
+      "nameAr": "مطروح",
+      "fee": 125
+    },
+    {
+      "id": "southsinai",
+      "nameEn": "South Sinai (Sharm)",
+      "nameAr": "جنوب سيناء",
+      "fee": 130
+    },
+    {
+      "id": "northsinai",
+      "nameEn": "North Sinai",
+      "nameAr": "شمال سيناء",
+      "fee": 130
+    },
+    {
+      "id": "newvalley",
+      "nameEn": "New Valley",
+      "nameAr": "الوادي الجديد",
+      "fee": 135
     }
   ]
 };
@@ -76,12 +210,13 @@ export const DEFAULT_CATALOG: CatalogProduct[] = [
     "nameAr": "كرونيك Melting Chrome",
     "price": 950,
     "compareAt": 1250,
+    "cost": 600,
     "category": [
       "front-back",
       "graphic"
     ],
-    "badgeEn": "BEST SELLER",
-    "badgeAr": "الأكثر مبيعاً",
+    "badgeEn": "NEW",
+    "badgeAr": "جديد",
     "badgeType": "default",
     "gsm": "420 GSM",
     "fitEn": "Boxy Oversized",
@@ -93,10 +228,10 @@ export const DEFAULT_CATALOG: CatalogProduct[] = [
     "descEn": "Signature liquid-chrome CREATIVE* wordmark on heavyweight washed-black cotton fleece. Double-layer back graphic print with drop-shoulder boxy drape.",
     "descAr": "تصميم CREATIVE* المميز بتأثير الكروم الذائب على قطن ثقيل أسود مغسول (420 GSM) مع طباعة خلفية كاملة وقصّة بوكسي أوفرسايز.",
     "stock": {
-      "S": 4,
       "M": 6,
       "L": 3,
-      "XL": 2
+      "XL": 4,
+      "2XL": 2
     },
     "featured": 1,
     "isNew": true,
@@ -105,17 +240,18 @@ export const DEFAULT_CATALOG: CatalogProduct[] = [
   {
     "id": "project-self",
     "sku": "CR-02",
-    "nameEn": "Project Self Destruction",
+    "nameEn": "Project Self Destruction Crewneck",
     "nameAr": "كرونيك Project Self Destruction",
     "price": 950,
     "compareAt": 1200,
+    "cost": 600,
     "category": [
       "front-back",
       "graphic"
     ],
-    "badgeEn": "LIMITED DROP",
-    "badgeAr": "إصدار محدود",
-    "badgeType": "warn",
+    "badgeEn": "NEW",
+    "badgeAr": "جديد",
+    "badgeType": "default",
     "gsm": "420 GSM",
     "fitEn": "Boxy Oversized",
     "fitAr": "بوكسي أوفرسايز",
@@ -126,10 +262,10 @@ export const DEFAULT_CATALOG: CatalogProduct[] = [
     "descEn": "Four-way graphic statement featuring distressed silhouettes up front, script star emblem on the back, and raw numeric sleeve detailing.",
     "descAr": "طباعة متكاملة على 4 جهات: أمامية مع خلفية \"I Mess My Self\" ونجمة داكنة، وأكمام مطبوعة بأرقام وتفاصيل جرافيك.",
     "stock": {
-      "S": 2,
       "M": 3,
-      "L": 1,
-      "XL": 2
+      "L": 2,
+      "XL": 2,
+      "2XL": 1
     },
     "featured": 2,
     "isNew": true,
@@ -141,12 +277,13 @@ export const DEFAULT_CATALOG: CatalogProduct[] = [
     "nameEn": "U.S.A. Army Crest Crewneck",
     "nameAr": "كرونيك U.S.A. Army",
     "price": 950,
-    "compareAt": null,
+    "compareAt": 1150,
+    "cost": 600,
     "category": [
       "graphic"
     ],
-    "badgeEn": "LOW IN STOCK",
-    "badgeAr": "كمية محدودة جداً",
+    "badgeEn": "NEW",
+    "badgeAr": "جديد",
     "badgeType": "warn",
     "gsm": "420 GSM",
     "fitEn": "Boxy Oversized",
@@ -158,10 +295,10 @@ export const DEFAULT_CATALOG: CatalogProduct[] = [
     "descEn": "Vintage cracked-ink crest paired with a barbed-wire flag panel and bold CREATIVE star flame prints down both cuffs.",
     "descAr": "قطعة ستريت وير جريئة بختم فينتج متشقّق وعلم متآكل وألسنة لهب بيضاء بشعار CREATIVE على الكمين.",
     "stock": {
-      "S": 0,
-      "M": 2,
+      "M": 0,
       "L": 2,
-      "XL": 1
+      "XL": 2,
+      "2XL": 1
     },
     "featured": 3,
     "isNew": true,
@@ -173,12 +310,13 @@ export const DEFAULT_CATALOG: CatalogProduct[] = [
     "nameEn": "Cyber Tribal Crewneck",
     "nameAr": "كرونيك Cyber Tribal",
     "price": 950,
-    "compareAt": null,
+    "compareAt": 1150,
+    "cost": 600,
     "category": [
       "minimal",
       "graphic"
     ],
-    "badgeEn": "NEW IN",
+    "badgeEn": "NEW",
     "badgeAr": "جديد",
     "badgeType": "default",
     "gsm": "420 GSM",
@@ -191,10 +329,10 @@ export const DEFAULT_CATALOG: CatalogProduct[] = [
     "descEn": "Clean futuristic front logo anchored by sharp symmetrical tribal lines wrapping both oversized sleeves.",
     "descAr": "لوجو CREATIVE أبيض حاد على الصدر مع خطوط Cyber Tribal متناظرة بطول الأكمام لإطلالة بسيطة وجريئة.",
     "stock": {
-      "S": 5,
       "M": 7,
-      "L": 5,
-      "XL": 3
+      "L": 6,
+      "XL": 5,
+      "2XL": 3
     },
     "featured": 4,
     "isNew": true,
@@ -206,12 +344,13 @@ export const DEFAULT_CATALOG: CatalogProduct[] = [
     "nameEn": "It's Never Luck Crewneck",
     "nameAr": "كرونيك It's Never Luck",
     "price": 950,
-    "compareAt": null,
+    "compareAt": 1150,
+    "cost": 600,
     "category": [
       "graphic",
       "minimal"
     ],
-    "badgeEn": "LIMITED DROP",
+    "badgeEn": "LIMITED",
     "badgeAr": "إصدار محدود",
     "badgeType": "default",
     "gsm": "420 GSM",
@@ -224,10 +363,10 @@ export const DEFAULT_CATALOG: CatalogProduct[] = [
     "descEn": "Statement quote over tonal black-on-black line art, balanced with barbed-wire script on the right sleeve and stamped ® seal on the left.",
     "descAr": "عبارة ملهمة على الصدر مع رسم توني أسود، متوازنة بكتابة على الكم الأيمن وختم ® على الكم الأيسر.",
     "stock": {
-      "S": 3,
       "M": 4,
       "L": 4,
-      "XL": 1
+      "XL": 3,
+      "2XL": 2
     },
     "featured": 5,
     "isNew": false,
@@ -240,6 +379,7 @@ export const DEFAULT_CATALOG: CatalogProduct[] = [
     "nameAr": "كرونيك Let's Fight",
     "price": 950,
     "compareAt": null,
+    "cost": 600,
     "category": [
       "minimal"
     ],
@@ -256,10 +396,10 @@ export const DEFAULT_CATALOG: CatalogProduct[] = [
     "descEn": "Unapologetic bold typography with fading monochrome echo layers across heavyweight brushed fleece.",
     "descAr": "تصميم جريء بكتابة \"NO MORE TALK / LET'S FIGHT\" وتأثير ظل متدرج بالرمادي على قماش قطن ثقيل مبطن.",
     "stock": {
-      "S": 4,
       "M": 6,
       "L": 5,
-      "XL": 3
+      "XL": 4,
+      "2XL": 3
     },
     "featured": 6,
     "isNew": false,
@@ -272,6 +412,7 @@ export const DEFAULT_CATALOG: CatalogProduct[] = [
     "nameAr": "كرونيك 7.86 مينيمال",
     "price": 950,
     "compareAt": null,
+    "cost": 600,
     "category": [
       "minimal"
     ],
@@ -288,10 +429,10 @@ export const DEFAULT_CATALOG: CatalogProduct[] = [
     "descEn": "Restrained everyday staple cut in the exact CREATIVE® boxy block with a subtle distressed 7.86 chest mark.",
     "descAr": "قطعة هادئة يومية بنفس القصّة البوكسي الأوفرسايز الخاصة بـ CREATIVE® مع رقم 7.86 بطابع فينتج.",
     "stock": {
-      "S": 5,
       "M": 5,
-      "L": 4,
-      "XL": 2
+      "L": 5,
+      "XL": 4,
+      "2XL": 2
     },
     "featured": 7,
     "isNew": false,
@@ -303,7 +444,8 @@ export const DEFAULT_CATALOG: CatalogProduct[] = [
     "nameEn": "VCO 310 Seal (Back Print)",
     "nameAr": "كرونيك VCO 310",
     "price": 950,
-    "compareAt": null,
+    "compareAt": 1200,
+    "cost": 600,
     "category": [
       "graphic"
     ],
@@ -320,10 +462,10 @@ export const DEFAULT_CATALOG: CatalogProduct[] = [
     "descEn": "Full-back distressed cream emblem for Vicinity Conservation Organization paired with weathered 310 cuff numerals.",
     "descAr": "شعار دائري ضخم باللون الأوف وايت على الظهر مع رقم 310 بطابع متآكل على الكم.",
     "stock": {
-      "S": 1,
       "M": 3,
       "L": 2,
-      "XL": 0
+      "XL": 1,
+      "2XL": 0
     },
     "featured": 8,
     "isNew": false,
@@ -336,6 +478,7 @@ export const DEFAULT_CATALOG: CatalogProduct[] = [
     "nameAr": "كرونيك Department Skull",
     "price": 950,
     "compareAt": null,
+    "cost": 600,
     "category": [
       "graphic",
       "archive"
@@ -350,13 +493,13 @@ export const DEFAULT_CATALOG: CatalogProduct[] = [
     "printAr": "ختم خلفي + جمجمة هالفتون",
     "frontImg": "assets/products/apex-skull-back.webp",
     "backImg": null,
-    "descEn": "Archive drop piece with distressed motorsport crest on the back and halftone skull graphics on both sleeves. Join restock alert to catch the next batch.",
-    "descAr": "قطعة من الأرشيف بشعار رياضي متآكل على الظهر وتفاصيل جماجم على الكمين. سجّل لتصلك رسالة فور إعادة التوفر.",
+    "descEn": "Archive drop piece with distressed motorsport crest on the back and halftone skull graphics on both sleeves.",
+    "descAr": "قطعة من الأرشيف بشعار رياضي متآكل على الظهر وتفاصيل جماجم على الكمين.",
     "stock": {
-      "S": 0,
       "M": 0,
       "L": 0,
-      "XL": 0
+      "XL": 0,
+      "2XL": 0
     },
     "featured": 9,
     "isNew": false,

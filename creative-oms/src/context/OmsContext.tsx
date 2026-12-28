@@ -449,7 +449,7 @@ export const OmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       next,
       isNew || !exists ? 'PRODUCT_CREATED' : 'PRODUCT_UPDATED',
       product.sku,
-      `${product.nameEn} — LE ${product.price} (Stock: ${product.stock.S + product.stock.M + product.stock.L + product.stock.XL})`
+      `${product.nameEn} — LE ${product.price} (Stock: ${(product.stock.M || 0) + (product.stock.L || 0) + (product.stock.XL || 0) + (product.stock['2XL'] || 0)})`
     );
     if (ok) {
       notify(lang === 'ar' ? `تم حفظ ${product.nameAr} ومزامنته مع المتجر ✓` : `Saved ${product.nameEn} & synced to storefront ✓`);

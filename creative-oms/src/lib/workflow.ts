@@ -16,18 +16,18 @@ export const ORDER_STAGES: OrderStage[] = [
 ];
 
 export const STAGE_LABELS: Record<OrderStage, { en: string; ar: string; color: string }> = {
-  '01_NEW_ORDER': { en: 'New Order', ar: 'طلب جديد', color: 'bg-zinc-500/20 text-zinc-200 border-zinc-400/25' },
-  '02_NEEDS_ADDRESS_CONFIRMATION': { en: 'Needs Address', ar: 'مراجعة العنوان', color: 'bg-amber-500/15 text-amber-300 border-amber-400/25' },
-  '03_PENDING_CONFIRMATION': { en: 'Pending Confirm', ar: 'بانتظار التأكيد', color: 'bg-yellow-500/15 text-yellow-200 border-yellow-400/25' },
-  '04_CONFIRMED': { en: 'Confirmed', ar: 'مؤكّد', color: 'bg-violet-500/20 text-violet-200 border-violet-400/30' },
-  '05_WAITING_PRODUCTION': { en: 'Waiting Production', ar: 'انتظار الإنتاج', color: 'bg-indigo-500/20 text-indigo-200 border-indigo-400/25' },
-  '06_IN_PRODUCTION': { en: 'In Production', ar: 'قيد الإنتاج', color: 'bg-purple-500/20 text-purple-200 border-purple-400/30' },
-  '07_PRODUCTION_DONE': { en: 'Production Done', ar: 'انتهى الإنتاج', color: 'bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-400/30' },
-  '08_READY_TO_PACK': { en: 'Ready To Pack', ar: 'جاهز للتغليف', color: 'bg-cyan-500/15 text-cyan-200 border-cyan-400/25' },
-  '09_READY_TO_SHIP': { en: 'Ready To Ship', ar: 'جاهز للشحن', color: 'bg-sky-500/15 text-sky-200 border-sky-400/25' },
-  '10_SENT_TO_ENJAD': { en: 'Sent To Enjad', ar: 'تم الإرسال لـ Enjad', color: 'bg-blue-500/15 text-blue-200 border-blue-400/25' },
-  '11_SHIPPED': { en: 'Shipped', ar: 'تم الشحن', color: 'bg-teal-500/15 text-teal-200 border-teal-400/25' },
-  '12_DELIVERED': { en: 'Delivered', ar: 'تم التسليم', color: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/25' },
+  '01_NEW_ORDER': { en: 'New Order', ar: 'طلب جديد', color: 'bg-slate-100 text-slate-700 border-slate-200' },
+  '02_NEEDS_ADDRESS_CONFIRMATION': { en: 'Needs Address', ar: 'مراجعة العنوان', color: 'bg-amber-50 text-amber-800 border-amber-200' },
+  '03_PENDING_CONFIRMATION': { en: 'Pending Confirm', ar: 'بانتظار التأكيد', color: 'bg-yellow-50 text-yellow-800 border-yellow-200' },
+  '04_CONFIRMED': { en: 'Confirmed', ar: 'مؤكّد', color: 'bg-slate-900 text-white border-slate-900' },
+  '05_WAITING_PRODUCTION': { en: 'Waiting Production', ar: 'انتظار الإنتاج', color: 'bg-slate-100 text-slate-800 border-slate-300' },
+  '06_IN_PRODUCTION': { en: 'In Production', ar: 'قيد الإنتاج', color: 'bg-blue-50 text-blue-800 border-blue-200' },
+  '07_PRODUCTION_DONE': { en: 'Production Done', ar: 'انتهى الإنتاج', color: 'bg-sky-50 text-sky-800 border-sky-200' },
+  '08_READY_TO_PACK': { en: 'Ready To Pack', ar: 'جاهز للتغليف', color: 'bg-cyan-50 text-cyan-800 border-cyan-200' },
+  '09_READY_TO_SHIP': { en: 'Ready To Ship', ar: 'جاهز للشحن', color: 'bg-teal-50 text-teal-800 border-teal-200' },
+  '10_SENT_TO_ENJAD': { en: 'Sent To Enjad', ar: 'تم الإرسال لـ Enjad', color: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
+  '11_SHIPPED': { en: 'Shipped', ar: 'تم الشحن', color: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  '12_DELIVERED': { en: 'Delivered', ar: 'تم التسليم', color: 'bg-emerald-600 text-white border-emerald-600' },
 };
 
 export function isAddressComplete(order: Order): boolean {

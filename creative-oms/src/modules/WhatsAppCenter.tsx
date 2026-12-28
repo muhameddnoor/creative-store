@@ -16,15 +16,15 @@ export const WhatsAppCenter: React.FC = () => {
     <div className="space-y-4">
       <div className="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5">
         <div className="flex items-center gap-3">
-          <div className="rounded-xl bg-emerald-500/15 p-2.5 text-emerald-300"><MessageSquare className="h-5 w-5" /></div>
+          <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-700"><MessageSquare className="h-5 w-5" /></div>
           <div>
-            <h3 className="text-sm font-semibold text-white">{isAr ? 'مركز واتساب (Meta Cloud API Architecture)' : 'WhatsApp Cloud API Center'}</h3>
-            <p className="text-xs text-zinc-400">
+            <h3 className="text-sm font-semibold text-[#0b0d10]">{isAr ? 'مركز واتساب (Meta Cloud API Architecture)' : 'WhatsApp Cloud API Center'}</h3>
+            <p className="text-xs text-zinc-500">
               {isAr ? 'لا يتم إرسال أي رسائل آلية قبل ربط متغيرات السيرفر.' : 'Architecture-ready — no live outbound messages sent until server credentials are provided.'}
             </p>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-500/15 px-3 py-1 font-mono text-[10px] text-amber-200">
+        <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 font-mono text-[10px] text-amber-800">
           <Lock className="h-3 w-3" /> AWAITING_CREDENTIALS
         </span>
       </div>
@@ -33,10 +33,10 @@ export const WhatsAppCenter: React.FC = () => {
         {templates.map((tpl) => (
           <div key={tpl.name} className="glass-card rounded-2xl p-4">
             <div className="flex items-center justify-between">
-              <code className="text-xs font-semibold text-[#A78BFA]">{tpl.name}</code>
-              <span className="rounded bg-white/8 px-2 py-0.5 font-mono text-[10px] text-zinc-400">TEMPLATE</span>
+              <code className="text-xs font-semibold text-[#0b0d10]">{tpl.name}</code>
+              <span className="rounded bg-slate-200/70 px-2 py-0.5 font-mono text-[10px] text-zinc-500">TEMPLATE</span>
             </div>
-            <p className="mt-2 text-xs text-zinc-300">{tpl.desc}</p>
+            <p className="mt-2 text-xs text-zinc-700">{tpl.desc}</p>
           </div>
         ))}
       </div>

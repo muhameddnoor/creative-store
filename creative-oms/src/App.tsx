@@ -51,7 +51,7 @@ export const App: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   if (loading) {
-    return <div className="flex min-h-screen items-center justify-center font-mono text-sm text-zinc-400">Loading CREATIVE® OMS...</div>;
+    return <div className="flex min-h-screen items-center justify-center font-mono text-sm text-zinc-500">Loading CREATIVE® OMS...</div>;
   }
   if (!user) return <LoginScreen />;
 
@@ -80,21 +80,21 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#09090D]">
+    <div className="flex min-h-screen bg-slate-50">
       {/* Mobile scrim */}
-      {mobileOpen && <div onClick={() => setMobileOpen(false)} className="fixed inset-0 z-30 bg-black/70 backdrop-blur-sm lg:hidden" />}
+      {mobileOpen && <div onClick={() => setMobileOpen(false)} className="fixed inset-0 z-30 bg-slate-900/35 backdrop-blur-sm lg:hidden" />}
 
       {/* Sidebar */}
-      <aside className={`no-print fixed inset-y-0 start-0 z-40 flex w-64 flex-col border-e border-white/8 bg-[#111116]/95 p-4 backdrop-blur-xl transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : isAr ? 'translate-x-full' : '-translate-x-full'}`}>
+      <aside className={`no-print fixed inset-y-0 start-0 z-40 flex w-64 flex-col border-e border-slate-200 bg-white/85 p-4 backdrop-blur-xl transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : isAr ? 'translate-x-full' : '-translate-x-full'}`}>
         <div className="flex items-center justify-between pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#8B5CF6] shadow-[0_0_12px_#8B5CF6]" />
-              <span className="font-mono text-sm font-bold tracking-wider text-white">CREATIVE® OMS</span>
+              <span className="h-2.5 w-2.5 rounded-full bg-[#0b0d10]" />
+              <span className="font-mono text-sm font-extrabold tracking-[0.16em] text-[#0b0d10]">CREATIVE</span>
             </div>
-            <span className="mt-0.5 block font-mono text-[10px] text-zinc-500">{mode === 'FIRESTORE' ? 'LIVE FIRESTORE' : 'LOCAL SYNC · DEMO'}</span>
+            <span className="mt-0.5 block font-mono text-[10px] text-zinc-500">{mode === 'FIRESTORE' ? 'LIVE FIRESTORE' : 'LOCAL SYNC · ADMIN'}</span>
           </div>
-          <button onClick={() => setMobileOpen(false)} className="rounded-lg p-1 text-zinc-400 lg:hidden"><X className="h-4 w-4" /></button>
+          <button onClick={() => setMobileOpen(false)} className="rounded-lg p-1 text-zinc-500 lg:hidden"><X className="h-4 w-4" /></button>
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto pe-1">
@@ -105,35 +105,35 @@ export const App: React.FC = () => {
               <button
                 key={item.id}
                 onClick={() => { setActive(item.id); setMobileOpen(false); }}
-                className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-start text-xs font-medium transition ${
+                className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-start text-xs font-semibold transition ${
                   isAct
-                    ? 'border border-[#8B5CF6]/40 bg-[#8B5CF6]/16 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
-                    : 'border border-transparent text-zinc-400 hover:bg-white/[0.04] hover:text-white'
+                    ? 'bg-[#0b0d10] text-white shadow-sm'
+                    : 'text-zinc-600 hover:bg-slate-100 hover:text-[#0b0d10]'
                 }`}
               >
                 <span className="flex items-center gap-2.5">
-                  <Icon className={`h-4 w-4 ${isAct ? 'text-[#A78BFA]' : ''}`} />
+                  <Icon className={`h-4 w-4 ${isAct ? 'text-white' : 'text-zinc-500'}`} />
                   {isAr ? item.ar : item.en}
                 </span>
                 {item.id === 'notifications' && unreadCount > 0 && (
-                  <span className="rounded-full bg-[#8B5CF6] px-1.5 py-0.5 font-mono text-[9px] font-bold text-white">{unreadCount}</span>
+                  <span className="rounded-full bg-[#d92d20] px-1.5 py-0.5 font-mono text-[9px] font-bold text-white">{unreadCount}</span>
                 )}
               </button>
             );
           })}
         </nav>
 
-        <div className="mt-3 space-y-2 border-t border-white/8 pt-3">
-          <a href="/" className="flex items-center justify-between rounded-xl border border-white/8 bg-white/[0.025] px-3 py-2 text-xs text-zinc-300 hover:border-[#8B5CF6]/40 hover:text-white">
+        <div className="mt-3 space-y-2 border-t border-slate-200 pt-3">
+          <a href="/" className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[#0b0d10] hover:border-[#0b0d10]">
             <span>{isAr ? 'العودة للمتجر' : 'Back To Storefront'}</span>
             <ExternalLink className="h-3.5 w-3.5" />
           </a>
-          <div className="flex items-center justify-between rounded-xl bg-white/[0.03] px-3 py-2">
+          <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2">
             <div className="min-w-0">
-              <div className="truncate text-xs font-semibold text-white">{user.displayName}</div>
-              <div className="font-mono text-[10px] text-[#A78BFA]">{user.role}</div>
+              <div className="truncate text-xs font-bold text-[#0b0d10]">{user.displayName}</div>
+              <div className="font-mono text-[10px] font-semibold text-zinc-500">{user.role}</div>
             </div>
-            <button onClick={logout} title="Sign out" className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-rose-300">
+            <button onClick={logout} title="Sign out" className="rounded-lg p-1.5 text-zinc-500 hover:bg-slate-200 hover:text-[#d92d20]">
               <LogOut className="h-4 w-4" />
             </button>
           </div>
@@ -142,20 +142,20 @@ export const App: React.FC = () => {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-white/8 bg-[#09090D]/85 px-4 backdrop-blur-xl sm:px-6">
+        <header className="no-print sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white/80 px-4 backdrop-blur-xl sm:px-6">
           <div className="flex items-center gap-3">
-            <button onClick={() => setMobileOpen(true)} className="rounded-xl border border-white/10 bg-white/5 p-2 text-zinc-200 lg:hidden">
+            <button onClick={() => setMobileOpen(true)} className="rounded-xl border border-slate-200 bg-white p-2 text-[#0b0d10] lg:hidden">
               <Menu className="h-4 w-4" />
             </button>
             <div>
-              <h1 className="text-base font-bold text-white">{isAr ? activeMeta.ar : activeMeta.en}</h1>
-              <span className="font-mono text-[10px] text-zinc-500">CREATIVE® Operations · 12-Stage Pipeline</span>
+              <h1 className="text-base font-extrabold text-[#0b0d10]">{isAr ? activeMeta.ar : activeMeta.en}</h1>
+              <span className="font-mono text-[10px] text-zinc-500">CREATIVE Operations · 12-Stage Pipeline</span>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <button onClick={toggleLang} className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white hover:border-[#8B5CF6]/50">
-              <Globe className="h-3.5 w-3.5 text-[#A78BFA]" /> {isAr ? 'EN' : 'عربي'}
+            <button onClick={toggleLang} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0b0d10] hover:border-[#0b0d10]">
+              <Globe className="h-3.5 w-3.5 text-[#0b0d10]" /> {isAr ? 'EN' : 'عربي'}
             </button>
           </div>
         </header>
@@ -178,7 +178,7 @@ export const App: React.FC = () => {
       <OrderDetailsModal />
 
       {toastMsg && (
-        <div className="no-print fixed bottom-5 start-1/2 z-[60] -translate-x-1/2 rounded-full border border-[#8B5CF6]/45 bg-[#111116]/95 px-5 py-2.5 text-xs font-medium text-white shadow-2xl backdrop-blur-xl">
+        <div className="no-print fixed bottom-5 start-1/2 z-[60] -translate-x-1/2 rounded-full bg-[#0b0d10] px-5 py-2.5 text-xs font-semibold text-white shadow-xl">
           {toastMsg}
         </div>
       )}

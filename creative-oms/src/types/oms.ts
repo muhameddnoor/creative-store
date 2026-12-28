@@ -182,10 +182,10 @@ export interface AuditLog {
 export type ProductCategory = 'front-back' | 'graphic' | 'minimal' | 'archive';
 
 export interface ProductStock {
-  S: number;
   M: number;
   L: number;
   XL: number;
+  '2XL': number;
 }
 
 export interface CatalogProduct {
@@ -195,6 +195,7 @@ export interface CatalogProduct {
   nameAr: string;
   price: number;
   compareAt: number | null;
+  cost?: number;
   category: ProductCategory[];
   badgeEn: string;
   badgeAr: string;
@@ -221,17 +222,29 @@ export interface GovernorateFee {
   fee: number;
 }
 
+export interface BundleTierConfig {
+  price: number;
+  save: number;
+  perItem?: number;
+  freeShip?: boolean;
+  labelEn: string;
+  labelAr: string;
+}
+
 export interface StorefrontConfig {
   whatsappNumber: string;
   instapayPhone: string;
   instapayPayUrl: string;
   vodafoneCashNumber: string;
   depositPercent: number;
+  costPerUnit: number;
+  retailPrice: number;
   freeShippingThreshold: number;
   defaultShippingFee: number;
   bundleDeals: {
-    2: { price: number; save: number; labelEn: string; labelAr: string };
-    3: { price: number; save: number; labelEn: string; labelAr: string };
+    2: BundleTierConfig;
+    3: BundleTierConfig;
+    4: BundleTierConfig;
   };
   governorates: GovernorateFee[];
 }
